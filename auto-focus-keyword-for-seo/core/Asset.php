@@ -15,7 +15,9 @@ class Asset
 
     public static function style_remote( $name, $file )
     {
-        wp_register_style( $name, "{$file}" );
+        // The address names its whole content; a fixed version replaces the WordPress version
+        // that wp_register_style() would otherwise add to it.
+        wp_register_style( $name, "{$file}", array(), '1' );
 
         wp_enqueue_style( $name );
 

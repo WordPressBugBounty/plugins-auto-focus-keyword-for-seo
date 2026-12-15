@@ -4,10 +4,12 @@
 * Plugin Name: Auto Focus Keyword for SEO
 * Description: This plugin will assign Focus Keywords to all your pages (on the backend) based on post titles, for websites using Yoast SEO, Rank Math, SEOPress, and All in One SEO.
 * Author: Pagup
-* Version: 1.0.12
+* Version: 1.0.13
 * Author URI: https://pagup.com/
 * Text Domain: auto-focus-keyword-for-seo
 * Domain Path: /languages/
+* License: GPLv2 or later
+* License URI: https://www.gnu.org/licenses/gpl-2.0.html
 */
 if ( !defined( 'ABSPATH' ) ) {
     exit;
@@ -85,6 +87,7 @@ if ( function_exists( 'afkw__fs' ) ) {
         ) {
             $break = "<br><br>";
             $more_plugins = '<p><a target="_blank" href="https://wordpress.org/plugins/meta-tags-for-seo/">Meta Tags for SEO</a>, <a target="_blank" href="https://wordpress.org/plugins/auto-focus-keyword-for-seo/">Auto internal links for SEO</a>, <a target="_blank" href="https://wordpress.org/plugins/bulk-image-alt-text-with-yoast/">Bulk auto image Alt Text</a>, <a target="_blank" href="https://wordpress.org/plugins/bulk-image-title-attribute/">Bulk auto image Title Tag</a>, <a target="_blank" href="https://wordpress.org/plugins/mobilook/">Mobile view</a>, <a target="_blank" href="https://wordpress.org/plugins/better-robots-txt/">Wordpress Better-Robots.txt</a>, <a target="_blank" href="https://wordpress.org/plugins/wp-google-street-view/">Wp Google Street View</a>, <a target="_blank" href="https://wordpress.org/plugins/vidseo/">VidSeo</a>,  <a target="_blank" href="https://wordpress.org/plugins/automatic-internal-links-for-seo/">Automatic Internal Links for SEO</a>,  <a target="_blank" href="https://wordpress.org/plugins/mass-ping-tool-for-seo/">Mass Ping Tool for SEO</a>, ...</p>';
+            /* translators: 1: first name of the user, 2: two line breaks. */
             return sprintf( esc_html__( 'Hey %1$s, %2$s Click on Allow & Continue to optimize your Focus keywords everywhere. %2$s Never miss an important update -- opt-in to our security and feature updates notifications. %2$s See you on the other side. Thanks', 'auto-focus-keyword-for-seo' ), $user_first_name, $break ) . $more_plugins;
         }
 
@@ -126,7 +129,7 @@ if ( function_exists( 'afkw__fs' ) ) {
 
     }
 
-    $afk = new AutoFocusKeywordSEO();
+    $afkw_plugin = new AutoFocusKeywordSEO();
     /*-----------------------------------------
                           Settings
       ------------------------------------------*/

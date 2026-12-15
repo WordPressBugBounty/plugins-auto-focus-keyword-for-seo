@@ -1,352 +1,155 @@
+const pause = () => new Promise(resolve => setTimeout(resolve, 500));
+
+function failure(body) {
+  const detail = body && body.data;
+  const message = typeof detail === "string" ? detail : detail && detail.message;
+  return new Error(typeof message === "string" && message ? message : data.messages.failed);
+}
+
+async function request(action, fields) {
+  const params = Qs.stringify({ action, nonce: data.nonce, ...fields });
+  let response;
+  try {
+    response = await axios.post(ajaxurl, params);
+  } catch (error) {
+    throw failure(error.response && error.response.data);
+  }
+  const body = response && response.data;
+  if (!body || body.success !== true) throw failure(body);
+  return body.data;
+}
+
 export async function batchFetch() {
+  if (this.disabled) return;
+  this.errors = [];
   this.syncRequired = [];
-  this.stopFetchBtn = true;
+  this.logs = [];
+  this.sync = false;
+  this.fetchingProgress = this.storingProgress = 0;
+  if (!this.total_pages || this.focusKeywordCoverage.unreadable) return;
 
-  const fetchData = async page => {
-    if (this.stopFlag) {
-      return;
-    }
-    this.errors = [];
-
-    const batchSize = Number(data.batch_size);
-
-    let offset = (page - 1) * batchSize;
-
-    let postData = {
-      action: "bulk_fetch",
-      nonce: data.nonce,
-      batchSize: batchSize,
-      page: page,
-      offset: offset,
-      totalPages: this.total_pages,
-    };
-
-    try {
-      const response = await axios.post(ajaxurl, Qs.stringify(postData));
-      // console.log(response.data.data.posts);
-
-      response.data.data.posts.forEach(item => {
-        this.syncRequired.push(item);
+  this.stopFlag = false;
+  this.disabled = this.stopFetchBtn = true;
+  const batchSize = Number(data.batch_size);
+  const posts = [];
+  try {
+    for (let page = 1; page <= this.total_pages; page++) {
+      if (page > 1) await pause();
+      if (this.stopFlag) return;
+      const batch = await request("bulk_fetch", {
+        batchSize,
+        page,
+        offset: (page - 1) * batchSize,
+        totalPages: this.total_pages,
       });
-
-      // console.log(this.syncRequired);
-      this.fetchingProgress = Math.round(response.data.data.progress);
-
-      if (page < this.total_pages) {
-        // Wait for half second before fetching the next batch of data
-        await new Promise(resolve => setTimeout(resolve, 500));
-        // Call the function recursively to fetch the next batch of data
-        await fetchData(page + 1);
-      } else {
-        this.sync = true;
-        this.disabled = false;
-        this.stopFetchBtn = false;
+      if (this.stopFlag) return;
+      if (!batch || !Array.isArray(batch.posts) || batch.posts.some(item => !item || !Number(item.ID))) {
+        throw failure();
       }
-    } catch (error) {
-      console.log(error);
-      if (error && error.response) {
-        console.log(error.response);
-        console.log(error.response.data);
-      }
-      this.errors =
-        error.response && error.response.data && error.response.data
-          ? error.response.data.data.errors
-          : "An error occurred";
-      this.disabled = false;
-      this.stopStoreBtn = false;
-
-      this.disabled = false;
-      this.stopFetchBtn = false;
-      this.sync = false;
+      posts.push(...batch.posts);
+      this.fetchingProgress = Math.round((page / this.total_pages) * 100);
     }
-  };
-
-  if (this.total_pages > 0) {
-    await fetchData(1); // Call the function to fetch the first batch of data
+    // A partial or interrupted list must never be offered for syncing.
+    if (!posts.length) throw new Error(data.messages.empty);
+    this.syncRequired = posts;
+    this.sync = true;
+  } catch (error) {
+    this.errors = [error.message];
+  } finally {
+    if (!this.sync) this.fetchingProgress = 0;
+    this.disabled = this.stopFetchBtn = false;
   }
 }
 
 export async function bulkAdd() {
-  if (!this.syncRequired.length) {
-    this.logs.unshift({
-      status: false,
-      data: "There is nothing to sync. Try to fetch items again",
-    });
-    console.log(this.logs);
-    return;
-  }
+  if (this.disabled || !this.syncRequired.length) return;
+  this.errors = [];
+  this.stopFlag = false;
+  this.disabled = this.stopStoreBtn = true;
+  this.fetchingProgress = this.storingProgress = 0;
+  const total = this.syncRequired.length;
 
-  this.disabled = true;
-  this.stopStoreBtn = true;
-  let count = 0;
-  let totalItems = this.syncRequired.length;
-
-  const storeItem = async itemIndex => {
-    if (this.stopFlag) {
-      return;
+  try {
+    for (let i = 0; i < total; i++) {
+      if (i) await pause();
+      if (this.stopFlag) return;
+      const post = this.syncRequired[i];
+      // Only the ID is authoritative. The server reads the current title.
+      const message = await request("bulk_add", { post_id: post.ID });
+      if (typeof message !== "string" || !message) throw failure();
+      this.logs.unshift({ success: true, data: message, created_at: getCurrentDateTime() });
+      this.storingProgress = Math.round(((i + 1) / total) * 100);
     }
-
-    // Set post variable to passed item
-    let post = this.syncRequired[itemIndex];
-
-    // Make sure post title is not empty
-    if (!post.post_title) {
-      this.logs.unshift({
-        status: false,
-        data: "Post with ID " + post.ID + " doesn't have post title. Skipped",
-      });
-
-      await storeItem(itemIndex + 1);
-    }
-
-    // Assign post data for Axios request
-    let postData = {
-      action: "bulk_add",
-      nonce: data.nonce,
-      post_id: post.ID,
-      post_title: post.post_title,
-    };
-
-    try {
-      const response = await axios.post(ajaxurl, Qs.stringify(postData));
-
-      if (response && response.data && response.data.success === true) {
-        response.data.created_at = getCurrentDateTime();
-        //PUSH LINK (ON TOP) TO CONSOLE LOG ARRAY
-        this.logs.unshift(response.data);
-
-        // Calculate progress bar
-        count++;
-        this.storingProgress = Math.round((count / totalItems) * 100);
-      }
-
-      if (itemIndex < this.syncRequired.length - 1) {
-        // Wait for half second before fetching the next batch of data
-        await new Promise(resolve => setTimeout(resolve, 500));
-
-        // Call the function recursively to fetch the next batch of data
-        await storeItem(itemIndex + 1);
-      } else {
-        // Set syncRequired items to empty array
-        this.syncRequired = [];
-        // Hide Stop Button for Sync Now
-        this.stopStoreBtn = false;
-        // SET LAST SYNC DATE in WORDPRESS OPTIONS
-        let postData = {
-          action: "sync_date",
-          nonce: data.nonce,
-          alldone: true,
-        };
-
-        axios.post(ajaxurl, Qs.stringify(postData));
-      }
-    } catch (error) {
-      console.log(error.response);
-      if (error && error.response) {
-        console.log(error.response);
-        console.log(error.response.data);
-      }
-      this.errors =
-        error.response && error.response.data && error.response.data
-          ? error.response.data.data.errors
-          : "An error occurred";
-      this.disabled = false;
-      this.stopStoreBtn = false;
-    }
-  };
-
-  if (this.syncRequired.length > 0) {
-    await storeItem(0); // Call the function to fetch the first batch of data
+    if (!this.stopFlag) this.syncDate = await request("sync_date", { alldone: true });
+  } catch (error) {
+    this.errors = [error.message];
+    this.storingProgress = 0;
+  } finally {
+    // The last request may have reached WordPress. Re-fetch before retrying.
+    this.syncRequired = [];
+    this.disabled = this.stopStoreBtn = false;
   }
 }
 
 export function bulkStop() {
-  this.disabled = false;
-  this.stopStoreBtn = false;
-  this.syncRequired = [];
-
-  // SET LAST SYNC DATE in WORDPRESS OPTIONS
-  let postData = {
-    action: "sync_date",
-    nonce: data.nonce,
-    alldone: true,
-  };
-
-  axios.post(ajaxurl, Qs.stringify(postData));
+  // Keep controls locked until the request in flight returns.
+  this.stopFlag = true;
 }
 
 export function deleteItem(id) {
-  const index = this.syncRequired.findIndex(item => item.ID === id);
-  this.syncRequired.splice(index, 1);
+  if (this.disabled) return;
+  this.syncRequired = this.syncRequired.filter(item => item.ID !== id);
 }
 
-export async function deleteLogItem(id) {
-  if (!id) {
-    console.log("log id not found");
-    return;
-  }
-
+async function removeEntries(references, bulk) {
+  if (this.disabled || !references.length || !confirm(data.messages.confirm)) return;
   this.errors = [];
+  this.stopFlag = false;
+  this.disabled = true;
+  this.stopDeleteBtn = bulk;
+  this.deletingProgress = 0;
 
-  var result = confirm("Are you sure you want to delete?");
-
-  // Check if the result if confirmed
-  if (result) {
-    console.log("detete focus keyword from post " + id);
-
-    let postData = {
-      action: "delete_item",
-      nonce: data.nonce,
-      id: id,
-    };
-
-    await axios
-      .post(ajaxurl, Qs.stringify(postData))
-      .then(response => {
-        console.log(response.data);
-
-        if (response.data.success == true) {
-          // Find Index
-          let objIndex = this.sync_logs.findIndex(obj => obj.post_id == id);
-          // Delete item from Current Array
-          this.sync_logs.splice(objIndex, 1);
-        }
-      })
-      .catch(error => {
-        console.log(error);
-        if (error && error.response) {
-          console.log(error.response);
-          console.log(error.response.data);
-          this.errors =
-            error.response && error.response.data && error.response.data
-              ? error.response.data.data.errors
-              : "An error occurred";
-        }
+  try {
+    for (let i = 0; i < references.length; i++) {
+      if (i) await pause();
+      if (this.stopFlag) return;
+      const reference = references[i];
+      const item = this.sync_logs.find(entry => entry.reference === reference);
+      if (!item || !item.removable || !reference || !item.provider) throw failure();
+      const result = await request("delete_item", {
+        id: item.post_id,
+        provider: item.provider,
+        reference,
       });
-  }
-}
+      if (!result || result.removed !== true || result.outcome !== "removed" ||
+          Number(result.id) !== Number(item.post_id) || result.provider !== item.provider ||
+          result.reference !== reference) throw failure();
 
-export async function bulkDeleteLogs() {
-  if (!this.ids.length) {
-    console.log("Please select some logs to continue");
-    this.errors.push("Please select some logs to continue");
-    return;
-  }
-
-  this.errors = [];
-
-  var result = confirm("Are you sure you want to delete?");
-
-  // Check if the result if confirmed
-  if (result) {
-    this.disabled = true;
-    this.stopDeleteBtn = true;
-    let count = 0;
-    let totalItems = this.ids.length;
-
-    const deleteItem = async itemIndex => {
-      if (this.stopFlag) {
+      this.sync_logs = this.sync_logs.filter(entry => entry.reference !== reference);
+      this.ids = this.ids.filter(id => id !== reference);
+      if (bulk) this.deletingProgress = Math.round(((i + 1) / references.length) * 100);
+      if (result.warning) {
+        this.errors = [result.warning];
         return;
       }
-
-      // Set post variable to passed item
-      let post_id = this.ids[itemIndex];
-
-      console.log(post_id);
-
-      // Assign post data for Axios request
-      let postData = {
-        action: "delete_item",
-        nonce: data.nonce,
-        id: post_id,
-      };
-
-      try {
-        const response = await axios.post(ajaxurl, Qs.stringify(postData));
-
-        if (response && response.data && response.data.success === true) {
-          let objIndex = this.sync_logs.findIndex(
-            obj => obj.post_id == post_id
-          );
-          // Delete item from Current Array
-          this.sync_logs.splice(objIndex, 1);
-
-          // Calculate progress bar
-          count++;
-          this.deletingProgress = Math.round((count / totalItems) * 100);
-        }
-
-        if (itemIndex < this.ids.length - 1) {
-          // Wait for half second before fetching the next batch of data
-          await new Promise(resolve => setTimeout(resolve, 500));
-
-          // Call the function recursively to fetch the next batch of data
-          await deleteItem(itemIndex + 1);
-        } else {
-          // Set deleting ids to empty array
-          this.ids = [];
-          this.disabled = false;
-          this.stopDeleteBtn = false;
-        }
-      } catch (error) {
-        console.log(error);
-        if (error && error.response) {
-          console.log(error.response);
-          console.log(error.response.data);
-          this.errors =
-            error.response && error.response.data && error.response.data
-              ? error.response.data.data.errors
-              : "An error occurred";
-        }
-        this.disabled = false;
-        this.stopDeleteBtn = false;
-      }
-    };
-
-    if (this.ids.length > 0) {
-      await deleteItem(0); // Call the function to fetch the first batch of data
     }
+  } catch (error) {
+    this.errors = [error.message];
+  } finally {
+    this.disabled = this.stopDeleteBtn = false;
   }
 }
 
-export function selectAll(e) {
-  this.ids = [];
-  if (e.target.checked === true) {
-    this.sync_logs.forEach(item => {
-      this.ids.push(item.post_id);
-    });
-    // console.log(this.paginate.items.list)
-    console.log(this.ids);
-  } else {
-    this.ids.splice(0, this.sync_logs.length);
-  }
+export function deleteLogItem(reference) {
+  return removeEntries.call(this, [reference], false);
 }
 
-export function convertTimestamp(timestamp) {
-  const date = new Date(timestamp * 1000); // Multiply by 1000 to convert from seconds to milliseconds
-  const months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
+export function bulkDeleteLogs() {
+  return removeEntries.call(this, this.ids.slice(), true);
+}
 
-  const month = months[date.getMonth()];
-  const day = date.getDate();
-  const year = date.getFullYear();
-  const hours = date.getHours();
-  const minutes = date.getMinutes();
-  const seconds = date.getSeconds();
-
-  return `${month} ${day}, ${year}, ${hours}:${minutes}:${seconds}`;
+export function selectAll(event) {
+  this.ids = event.target.checked ? this.selectableIds.slice() : [];
 }
 
 function getCurrentDateTime() {

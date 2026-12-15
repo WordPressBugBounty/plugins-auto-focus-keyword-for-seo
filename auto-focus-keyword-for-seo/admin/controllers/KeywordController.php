@@ -11,8 +11,6 @@ class KeywordController
      * Ajax request to bulk fetch items (sync request)
     */
     public function bulk_fetch() {
-
-        global $wpdb;
     
         if ( check_ajax_referer( 'autokeywords', 'nonce', false ) == false ) {
             wp_send_json_error( "Invalid nonce", 401 );
@@ -35,63 +33,19 @@ class KeywordController
         }
     
         if ( $this->meta_key() === '') {
-            return;
+            wp_send_json_error("It seems Yoast SEO, Rank Math SEO, SEOPress, or All in One SEO plugin is not activated");
+            wp_die();
         }
     
-        $exclude = $this->blacklist();
-    
-        if (!empty($exclude)) {
-            $exclude = array_filter($exclude, 'is_numeric');
-            $exclude_ids = array_map(function($id) {
-                return (int) $id;
-            }, $exclude);
-            $exclude_ids_placeholder = implode(', ', array_fill(0, count($exclude_ids), '%d'));
-            $exclude_condition = $wpdb->prepare("AND p.ID NOT IN ({$exclude_ids_placeholder})", ...$exclude_ids);
-        } else {
-            $exclude_condition = "";
-        }
-    
-        $post_types = $this->post_types();
-    
-        if ( $this->uses_aioseo_focus_keyword_storage() ) {
-            $aioseo_posts_table = $wpdb->prefix . 'aioseo_posts';
-            $missing_condition = $this->aioseo_missing_focus_keyword_condition( 'ap' );
+        // Same reading of the provider storage as the coverage counter and the write path.
+        $posts = $this->missing_focus_keyword_posts( $batchSize, $offset );
 
-            $query = $wpdb->prepare("
-                SELECT p.ID, p.post_title
-                FROM {$wpdb->posts} p
-                LEFT JOIN {$aioseo_posts_table} ap
-                ON p.ID = ap.post_id
-                WHERE p.post_type IN ($post_types)
-                AND p.post_status = 'publish'
-                AND {$missing_condition}
-                AND p.post_title != ''
-                {$exclude_condition}
-                ORDER BY p.ID ASC
-                LIMIT %d OFFSET %d
-            ", $batchSize, $offset);
-        } else {
-            $query = $wpdb->prepare("
-                SELECT ID, post_title
-                FROM {$wpdb->posts} p
-                LEFT JOIN {$wpdb->postmeta} pm
-                ON p.ID = pm.post_id AND pm.meta_key = %s
-                WHERE p.post_type IN ($post_types)
-                AND p.post_status = 'publish'
-                AND (pm.meta_key IS NULL OR pm.meta_value = '')
-                AND p.post_title != ''
-                {$exclude_condition}
-                ORDER BY pm.meta_id ASC
-                LIMIT %d OFFSET %d
-            ", $this->meta_key(), $batchSize, $offset);
+        if ( null === $posts ) {
+            // A failed read is not an empty list: the sync must not believe that nothing is missing.
+            wp_send_json_error( __( 'The waiting list could not be read. Fetch the items again.', 'auto-focus-keyword-for-seo' ) );
+            wp_die();
         }
-    
-        $posts = $wpdb->get_results($query);
-    
-        if (empty($posts)) {
-            return;
-        }
-    
+
         $progress = ($page / $totalPages) * 100; // Calculate the progress percentage
     
         wp_send_json_success([
@@ -105,7 +59,11 @@ class KeywordController
         
     /**
      * Ajax request to bulk add items to post meta
-    */
+     *
+     * The waiting list only names the post: its title, type, status, exclusion and focus keyword
+     * are read again here, locked, and the focus keyword is filled only while it is still empty.
+     * The log entry is written in the same database transaction as the keyword.
+*/
 
     public function bulk_add() {
 
@@ -121,59 +79,63 @@ class KeywordController
         }
     
         $post_id = isset( $_POST['post_id'] ) ? absint( wp_unslash( $_POST['post_id'] ) ) : 0;
-        $post_title = isset( $_POST['post_title'] ) ? sanitize_text_field( wp_unslash( $_POST['post_title'] ) ) : '';
     
         if ( $this->meta_key() === '') {
             wp_send_json_error("It seems Yoast SEO, Rank Math SEO, SEOPress, or All in One SEO plugin is not activated");
             wp_die();
         }
     
-        $result = $this->update_focus_keyword_value( $post_id, $post_title );
+        $result = $this->sync_focus_keyword( $post_id );
+        $label = $result['title'] !== '' ? $result['title'] : "Post with ID {$post_id}";
     
-        if ($result) {
-            // Get the existing options array
-            $options = get_option('afkw_autokeyword_logs');
+        if ( $result['status'] === 'written' ) {
+            $message = $result['value'] . " successfully added as focus keyword.";
+            if ( 'cache' === $result['warning'] ) {
+                $message .= ' ' . __( 'The change was saved, but the cache could not be refreshed. Reload the page.', 'auto-focus-keyword-for-seo' );
+            }
+            wp_send_json_success( $message );
+        } elseif ( $result['status'] === 'skipped' ) {
+            // Nothing was written: the batch goes on and the sync logs stay as they are.
+            wp_send_json_success($label . " skipped: " . $this->skip_reason( $result['reason'] ));
+        } elseif ( 'uncertain' === $result['reason'] ) {
+            wp_send_json_error( [ 'outcome' => 'uncertain', 'message' => $this->uncertain_message() ] );
+        } elseif ( $result['reason'] === 'engine' ) {
+            wp_send_json_error($label . " failed to add as focus keyword: the database tables do not support transactions (InnoDB is required), so nothing was written.");
+        } else {
+            wp_send_json_error( __( 'The keyword could not be saved. Check the sync log.', 'auto-focus-keyword-for-seo' ) . ' (#' . $post_id . ')' );
+        }
 
-            // Check if the options array is empty
-            if (empty($options)) {
-                // Initialize options as an empty array
-                $options = array();
-            }
-    
-    
-            $current_time = current_time('timestamp');
-    
-            // Search for the index of the post in the options array
-            $index = array_search($post_id, array_column($options, 'post_id'));
-
-            if ($index !== false) {
-                // Update the existing post title and updated_at timestamp
-                $options[$index]['post_title'] = $post_title;
-                $options[$index]['updated_at'] = $current_time;
-            } else {
-                // Add the new post ID, title, and timestamps to the array
-                $options[] = array(
-                    'post_id' => $post_id,
-                    'post_title' => $post_title,
-                    'created_at' => $current_time,
-                    'updated_at' => $current_time
-                );
-            }
-    
-            // Save the updated options array
-            update_option('afkw_autokeyword_logs', $options);
-    
-            wp_send_json_success($post_title . " successfully added as focus keyword.");
-            } else {
-                wp_send_json_error($post_title . " failed to add as focus keyword.");
-            }
-    
         wp_die();
     }
 
     /**
-     * Ajax request to delete item (manual internal links)
-    */
+     * Why a post of the waiting list was left as it is.
+     *
+     * @param string $reason Reason code from sync_focus_keyword().
+     * @return string
+     */
+    private function skip_reason( $reason ) {
+        $reasons = array(
+            'missing'  => 'it no longer exists.',
+            'type'     => 'its post type is no longer selected.',
+            'status'   => 'it is no longer published.',
+            'excluded' => 'it is now in the black list.',
+            'title'    => 'it has no title.',
+            'present'  => 'it already has a focus keyword.',
+            'changed'  => 'the post or keyword changed during sync.',
+            'logged'   => __( 'Review the existing entry for this SEO plugin in Sync Logs.', 'auto-focus-keyword-for-seo' ),
+            'conflict' => __( 'A stored keyword differs from the value shown by the SEO plugin. Review it before syncing.', 'auto-focus-keyword-for-seo' ),
+            'busy'     => 'another sync of this post was running.',
+        );
+
+        return isset( $reasons[ $reason ] ) ? $reasons[ $reason ] : 'it no longer qualifies.';
+    }
+
+    private function uncertain_message(): string {
+        return __( 'The database did not confirm the result. Check the keyword and the sync log before retrying.', 'auto-focus-keyword-for-seo' );
+    }
+
+    /** A removal succeeds only if the logged locations and the reader agree before commit. */
     public function delete_item() {
         // check the nonce
         if (check_ajax_referer('autokeywords', 'nonce', false) == false) {
@@ -185,57 +147,47 @@ class KeywordController
             wp_send_json_error( "Unauthorized user", 403 );
             wp_die();
         }
-    
-        $id = isset( $_POST['id'] ) ? absint( wp_unslash( $_POST['id'] ) ) : 0;
-    
-        if (isset($id) && !empty($id)) {
-            $options = get_option('afkw_autokeyword_logs');
-    
-            // Check if the post ID exists in the array
-            $index = array_search($id, array_column($options, 'post_id'));
-    
-            if ($index !== false) {
-                // Remove the item from the array
-                unset($options[$index]);
-    
-                // Reset array keys
-                $options = array_values($options);
-    
-                // Update the option
-                update_option('afkw_autokeyword_logs', $options);
 
-                // Check supported SEO plugin is installed and activated
-                if ( $this->meta_key() === '') {
-                    wp_send_json_error("It seems Yoast SEO, Rank Math SEO, SEOPress, or All in One SEO plugin is not activated");
-                } else {
+        $id        = isset( $_POST['id'] ) ? absint( wp_unslash( $_POST['id'] ) ) : 0;
+        $provider  = isset( $_POST['provider'] ) ? sanitize_key( wp_unslash( $_POST['provider'] ) ) : '';
+        $reference = isset( $_POST['reference'] ) ? sanitize_text_field( wp_unslash( $_POST['reference'] ) ) : '';
 
-                    // Get the post title
-                    $post_title = get_the_title($id);
-                    $post_title = html_entity_decode($post_title, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-
-                    // Get the focus keyword value from the active SEO plugin storage.
-                    $focus_keyword = $this->get_focus_keyword_value( $id );
-
-                    // Compare the focus keyword with the post title
-                    if ($focus_keyword === $post_title) {
-                        // Remove the focus keyword value from the active SEO plugin storage.
-                        $this->clear_focus_keyword_value( $id );
-                    }
-                }
-                
-                // Send a success response
-                wp_send_json_success([
-                    'id' => $id,
-                    'message' => "Item with ID {$id} has been successfully deleted.",
-                    'focus_keyword' => $focus_keyword,
-                    'post_title' => $post_title
-                ]);
-            } else {
-                // Send an error response if the item was not found
-                wp_send_json_error("Item with ID {$id} not found.");
-            }
+        if ( ! $id || isset( $_POST['provider'] ) !== isset( $_POST['reference'] ) || ( isset( $_POST['reference'] ) && ! preg_match( '/^[a-f0-9]{64}$/D', $reference ) )
+            || ( isset( $_POST['provider'] ) && ! in_array( $provider, [ 'yoast', 'rankmath', 'seopress', 'aioseo' ], true ) ) ) {
+            wp_send_json_error( __( 'This sync entry cannot be verified. The log was kept.', 'auto-focus-keyword-for-seo' ) );
+            wp_die();
         }
-    
+
+        $removal = $this->remove_logged_keyword( $id, $provider, $reference );
+        $outcome = $removal['outcome'];
+        if ( 'removed' !== $outcome ) {
+            $message = __( 'The keyword or its source could not be verified. The log was kept for review.', 'auto-focus-keyword-for-seo' );
+            if ( 'missing' === $outcome ) {
+                $message = __( 'This sync entry no longer exists. Reload the page.', 'auto-focus-keyword-for-seo' );
+            } elseif ( 'uncertain' === $outcome ) {
+                $message = $this->uncertain_message();
+            } elseif ( 'engine' === $outcome ) {
+                $message = __( 'This operation requires InnoDB. The sync log was kept.', 'auto-focus-keyword-for-seo' );
+            } elseif ( 'failed' === $outcome || 'busy' === $outcome ) {
+                $message = __( 'The focus keyword could not be removed. The sync log was kept.', 'auto-focus-keyword-for-seo' );
+            }
+            wp_send_json_error( [ 'id' => $id, 'removed' => false, 'outcome' => $outcome, 'message' => $message ] );
+            wp_die();
+        }
+
+        $entry = $removal['entry'];
+        wp_send_json_success( [
+            'id'            => $id,
+            'provider'      => $entry['provider'],
+            'reference'     => $this->log_reference( $entry ),
+            'message'       => "Item with ID {$id} has been successfully deleted.",
+            'focus_keyword' => $removal['visible'],
+            'post_title'    => $entry['post_title'] ?? $entry['value'],
+            'removed'       => true,
+            'outcome'       => $outcome,
+            'warning'       => 'cache' === ( $removal['warning'] ?? '' )
+                ? __( 'The change was saved, but the cache could not be refreshed. Reload the page.', 'auto-focus-keyword-for-seo' ) : '',
+        ] );
         wp_die();
     }
 
@@ -257,11 +209,13 @@ class KeywordController
         $all_done = isset( $_POST['alldone'] ) ? sanitize_text_field( wp_unslash( $_POST['alldone'] ) ) : '';
 
         if ( ! empty( $all_done ) ) {
-            $date = current_time('F d, Y h:i:sa');
-            update_option("afkw_autokeyword_sync", $date);
+            $date = current_time( 'F d, Y h:i:sa' );
+            if ( update_option( 'afkw_autokeyword_sync', $date ) || $date === get_option( 'afkw_autokeyword_sync' ) ) {
+                wp_send_json_success( $date );
+            }
         }
 
-        wp_die();
+        wp_send_json_error( __( 'The last sync date could not be saved.', 'auto-focus-keyword-for-seo' ) );
     }
 
 }

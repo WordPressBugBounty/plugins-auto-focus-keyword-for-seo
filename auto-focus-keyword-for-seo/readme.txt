@@ -1,14 +1,14 @@
 === Auto Focus Keyword for SEO ===
 Contributors: the-rock, pagup, freemius
-Tags: focus keyword, yoast seo, rank math, seopress, aioseo, seo, keyword automation
+Tags: focus keyword, yoast seo, rank math, seopress, aioseo
 Requires at least: 4.1
 Requires PHP: 7.4
-Tested up to: 7.1
-Stable tag: 1.0.12
+Tested up to: 7.2
+Stable tag: 1.0.13
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Automatically fill missing Yoast SEO, Rank Math, SEOPress, or All in One SEO focus keywords from post titles. Batch sync, exclusions, and Pro auto-sync.
+Automatically fill missing Yoast SEO, Rank Math, SEOPress or All in One SEO focus keywords from post titles. Batch sync, exclusions and Pro auto-sync.
 
 == Description ==
 
@@ -17,6 +17,10 @@ Automatically fill missing Yoast SEO, Rank Math, SEOPress, or All in One SEO foc
 It is designed for sites that already use **Yoast SEO**, **Rank Math**, **SEOPress**, or **All in One SEO (AIOSEO)** and want a faster way to populate focus keywords across existing content.
 
 Official documentation: [https://autolinksforseo.com/focus-keyword](https://autolinksforseo.com/focus-keyword)
+
+= Try before installing =
+
+[Try the live demo](https://autolinksforseo.com/focus-keyword/demo) to find and fill missing focus keywords in bulk. Use the real Free edition interface with sample content, directly in your browser. No installation or account required.
 
 = Quick product facts =
 
@@ -267,6 +271,11 @@ Digital readability is the capacity of a website to be correctly understood by a
 Maintenance release: refreshes the bundled Freemius SDK to 2.13.4 and adds contextual PAGUP Agent Control examples. Focus keyword generation is unchanged.
 
 == Changelog ==
+
+= 1.0.13 =
+* Sync Now reads each post again before writing: it fills a focus keyword only while the field is still empty, with the current title, and leaves posts unpublished or excluded since Fetch Items untouched.
+* All in One SEO: the coverage count, the waiting list, the sync and the removal read the focus keyword column and its legacy fallback alike, and a sync keeps additional keyphrases and saved analyses.
+* The waiting list shows SYNC NOW in bold instead of HTML tags; Plugin Check fixes (prepared queries, translator comments, license header, direct access guard).
 
 = 1.0.12 =
 * Updated Freemius SDK to the latest version

@@ -6,8 +6,7 @@ import {
   selectAll,
   deleteLogItem,
   bulkDeleteLogs,
-  convertTimestamp,
-} from "./modules/methods.js?2332";
+} from "./modules/methods.js?2333";
 
 // import Multiselect from "../../vendor/js/multiselect-2.6.2.js";
 
@@ -27,7 +26,6 @@ const app = Vue.createApp({
       storingProgress: 0,
       deletingProgress: 0,
       search: "",
-      selectAllCheckbox: false,
       sync: false,
       disabled: false,
       stopFlag: false,
@@ -51,7 +49,7 @@ const app = Vue.createApp({
       this.total_pages = data.total_pages_and_items.pages;
     }
 
-    if (data && data.sync_logs.length > 0) {
+    if (Array.isArray(data.sync_logs)) {
       this.sync_logs = data.sync_logs;
     }
 
@@ -67,17 +65,25 @@ const app = Vue.createApp({
     selectAll,
     deleteLogItem,
     bulkDeleteLogs,
-    convertTimestamp,
+  },
+  watch: {
+    search() {
+      // Never act on checked rows that are no longer visible.
+      this.ids = [];
+    },
   },
   computed: {
     filteredItems() {
-      if (this.search) {
-        return this.sync_logs.filter(item => {
-          return item.post_title.toLowerCase().match(this.search.toLowerCase());
-        });
-      } else {
-        return this.sync_logs;
-      }
+      const query = this.search.trim().toLowerCase();
+      return this.sync_logs.filter(item =>
+        [item.post_title, item.source].some(value => String(value || "").toLowerCase().includes(query))
+      );
+    },
+    selectableIds() {
+      return this.filteredItems.filter(item => item.removable).map(item => item.reference);
+    },
+    allSelected() {
+      return this.selectableIds.length > 0 && this.selectableIds.length === this.ids.length;
     },
   },
 });

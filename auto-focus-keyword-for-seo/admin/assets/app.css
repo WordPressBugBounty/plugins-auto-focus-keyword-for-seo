@@ -126,6 +126,11 @@ a .afkw-logo {
     box-shadow: var(--afkw-shadow);
     transition: all 0.3s ease-out;
 }
+.afkw-container .afkw-submit {
+    min-height: 44px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
 
 .afkw-container .afkw-submit:hover, .afkw-btn:hover {
     background-color: var(--afkw-color1-hov);
@@ -431,6 +436,7 @@ a .afkw-logo {
 
 .afkw-progress-container {
     box-shadow: var(--afkw-shadow);
+    margin: 15px 0 48px;
 }
 
 .afkw-progress-container, .afkw-progress {
@@ -454,7 +460,7 @@ a .afkw-logo {
     padding: 4px;
     position: absolute;
     top: 20px;
-    left: 0;
+    left: clamp(24px, var(--afkw-progress), calc(100% - 24px));
     transform: translateX(-50%);
     width: 40px;
     text-align: center;
@@ -604,11 +610,17 @@ ul.afkw-log li ul {
                 LOGS
 *****************************************/
 .afkw-log-item {
-  font-family: monospace;
-  font-size: 13px;
-  line-height: 20px;
-  padding: 10px 0 10px 0;
-  color: #000;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 12px;
+  color: #222;
+}
+.afkw-log-item, .afkw-log, .afkw-alert, .afkw-sync-items {
+  overflow-wrap: anywhere;
 }
 .afkw-log-item a {
   border-bottom: 1px dashed #000;
@@ -617,38 +629,61 @@ ul.afkw-log li ul {
 .afkw-log-item:nth-child(odd) {
   background-color: var(--afkw-gray);
 }
-.afkw-log-item a.del {
-  display: none;
+.afkw-log-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
-.afkw-log-item:hover a.del {
-  display: inline;
-  color: var(--afkw-red);
-  border-bottom: 1px solid;
+.afkw-container .afkw-log-header {
+  padding: 12px;
 }
-
-.afkw-container .afkw-log-item .afkw-toggle {
-  position: relative;
-  display: inline-block;
-  width: 44px;
-  height: 18px;
+.afkw-log-header .afkw-input {
+  flex: 1 1 160px;
+  min-width: 0;
 }
-.afkw-container .afkw-log-item .afkw-toggle-slider:before {
-  height: 10px;
-  width: 10px;
-  left: 4px;
-  bottom: 4px;
+.afkw-log-header .afkw-btn.del, .afkw-log-item button.del {
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: normal;
+  text-transform: none;
+  min-height: 40px;
+  overflow-wrap: anywhere;
 }
-
-.afkw-log-item button {
-  display: inline-block;
-  border: 0;
-  padding: 3px 5px;
-  font-size: 10px;
-  line-height: 100%;
-  background-color: var(--afkw-red);
-  color: #fff;
-  text-transform: uppercase;
+.afkw-log-item button.del {
+  border: 1px solid currentColor;
+  background: #fff;
+  color: #b32d2e;
   cursor: pointer;
+}
+.afkw-log-item button.del:hover {
+  background: #b32d2e;
+  color: #fff;
+}
+.afkw-sync-items .afkw-btn.del {
+  flex-shrink: 0;
+}
+@media (max-width: 782px) {
+  .afkw-log-item {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+  .afkw-log-item > :last-child {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .afkw-log-header .afkw-btn.del, .afkw-btn.bulk {
+    width: 100%;
+    padding: 10px;
+    overflow-wrap: anywhere;
+  }
+  .afkw-btn.bulk + .afkw-btn.bulk {
+    margin-top: 8px;
+  }
+  .afkw-log-header .afkw-btn.del, .afkw-log-item button.del {
+    min-height: 44px;
+  }
 }
 .afkw-log-header, .afkw-sync {
   background-color: var(--afkw-gray);
@@ -844,6 +879,18 @@ ul.afkw-log li ul {
 }
 
 @media (max-width: 782px) {
+  .afkw-container .nav-tab-wrapper {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .afkw-container .afkw-tab.nav-tab {
+    margin: 0;
+    padding: 10px 8px;
+    text-align: center;
+    flex: 1 1 auto;
+  }
+
   .afkw-settings-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

@@ -3,6 +3,9 @@
 namespace Pagup\AutoFocusKeyword;
 
 use Pagup\AutoFocusKeyword\Core\Asset;
+
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
 class Settings {
     public function __construct() {
         $settings = new \Pagup\AutoFocusKeyword\Controllers\SettingsController();
@@ -62,8 +65,9 @@ class Settings {
         return $links;
     }
 
-    public function assets() {
-        if ( isset( $_GET['page'] ) && !empty( $_GET['page'] ) && $_GET['page'] === "auto-focus-keyword-for-seo" ) {
+    public function assets( $hook_suffix = '' ) {
+        // The settings page is the top-level menu page registered with this slug.
+        if ( 'toplevel_page_' . AFKW_NAME === $hook_suffix ) {
             Asset::style_remote( 'afkw__font', 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap' );
             Asset::style( 'afkw__flexboxgrid', 'admin/assets/flexboxgrid.min.css' );
             Asset::style( 'afkw__styles', 'admin/assets/app.css' );
@@ -120,4 +124,4 @@ class Settings {
 
 }
 
-$settings = new Settings();
+$afkw_settings = new Settings();

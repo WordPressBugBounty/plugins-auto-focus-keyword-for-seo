@@ -69,7 +69,7 @@ echo esc_html__( 'Please select which custom post types should be targeted by th
                             <div class="col-xs-9">
         
                             <?php 
-foreach ( $post_types as $label => $post_type ) {
+foreach ( $post_types as $afkw_label => $post_type ) {
     ?>
 
                             <div class="afkw-checkbox">
@@ -94,7 +94,7 @@ foreach ( $post_types as $label => $post_type ) {
                                     for="<?php 
     echo esc_html( "afkw-" . $post_type );
     ?>"><?php 
-    echo esc_html( $label ) . (( !afkw__fs()->can_use_premium_code__premium_only() && $post_type == 'product' ? " (PRO only)" : '' ));
+    echo esc_html( $afkw_label ) . (( !afkw__fs()->can_use_premium_code__premium_only() && $post_type == 'product' ? " (PRO only)" : '' ));
     ?></label>
                             </div>
 
@@ -107,7 +107,7 @@ if ( class_exists( 'WooCommerce' ) && !afkw__fs()->can_use_premium_code__premium
     ?>
                             <div class="afkw-alert afkw-info">
                                 <?php 
-    echo sprintf( wp_kses( __( '<a href="%s">Get Pro version</a> to enable Woocommerce Products', "auto-focus-keyword-for-seo" ), array(
+    echo sprintf( wp_kses( /* translators: %s: URL of the pricing page. */ __( '<a href="%s">Get Pro version</a> to enable Woocommerce Products', "auto-focus-keyword-for-seo" ), array(
         'a' => array(
             'href'   => array(),
             'target' => array(),
@@ -187,7 +187,7 @@ echo esc_html__( 'This option will disable auto sync. Creating or updating post 
                                     <label class="afkw-toggle"><input type="checkbox" disabled /><span class='afkw-toggle-slider afkw-toggle-round'></span></label>
 
                                     <span style="display: inline-block; margin-left: 10px;font-size: 12px;"><?php 
-echo sprintf( wp_kses( __( '<a href="%s">Get Pro version</a> to enable Continuous Sync feature', "auto-focus-keyword-for-seo" ), array(
+echo sprintf( wp_kses( /* translators: %s: URL of the pricing page. */ __( '<a href="%s">Get Pro version</a> to enable Continuous Sync feature', "auto-focus-keyword-for-seo" ), array(
     'a' => array(
         'href'   => array(),
         'target' => array(),
@@ -224,9 +224,8 @@ if ( $options::check( 'remove_settings' ) ) {
                             </div>
 
                             <div class="col-xs-7 field">
-                                <input type="submit" name="update" class="afkw-submit" value="<?php 
-echo esc_html__( 'Save Changes', 'auto-focus-keyword-for-seo' );
-?>" />
+                                <?php $afkw_save_label = __( 'Save Changes', 'auto-focus-keyword-for-seo' ); ?>
+                                <button type="submit" name="update" class="afkw-submit" value="<?php echo esc_attr( $afkw_save_label ); ?>"><?php echo esc_html( $afkw_save_label ); ?></button>
                             </div>
 
                         </div>

@@ -55,7 +55,7 @@
 
                     <h2><?php echo esc_html__('What happens If I uninstall this plugin ?', 'auto-focus-keyword-for-seo'); ?></h2>
 
-                    <p><?php echo esc_html__( 'The focus keyword values are saved inside the active SEO plugin storage. So they will not be automatically removed if you deactivate or uninstall this plugin. But if you want to get rid of focus keywords created by "Auto Focus Keyword for SEO" plugin then there is an easy way. You can go to the <b>Sync logs</b> page from the menu on the Settings page, select all or the post you want to remove, and then delete them. If the focus keyword is not modified (same as the post title) then it will be automatically removed. Once all logs are deleted, you can uninstall the plugin.', 'auto-focus-keyword-for-seo' ); ?></p>
+                    <p><?php echo esc_html__( 'Deactivating or uninstalling this plugin leaves the keywords in your SEO plugin. Before uninstalling, open Sync Logs with the original SEO plugin active. You can remove unchanged keywords that Auto Focus Keyword can verify. Review any remaining entries in the editor.', 'auto-focus-keyword-for-seo' ); ?></p>
 
                 </div>
 

@@ -45,8 +45,10 @@ class SettingsController
                 $post_types = array_map( 'sanitize_key', wp_unslash( $_POST['post_types'] ) );
             }
 
+            // A comma-separated list of post IDs from a hidden input, on one line: sanitize_text_field()
+            // keeps it whole and exists on every WordPress version the plugin supports.
             $blacklist = isset( $_POST['blacklist'] )
-                ? trim( sanitize_textarea_field( wp_unslash( $_POST['blacklist'] ) ) )
+                ? trim( sanitize_text_field( wp_unslash( $_POST['blacklist'] ) ) )
                 : '';
 
             $disable_auto_sync = isset( $_POST['disable_auto_sync'] )
@@ -75,7 +77,14 @@ class SettingsController
         //Set active class for navigation tabs
         $active_tab = ( isset( $_GET['tab'] ) && in_array( $_GET['tab'], $safe ) ? sanitize_key($_GET['tab']) : 'settings' );
 
-        $get_pro = sprintf( wp_kses( __( '<a href="%s">Get Pro version</a> to enable', 'auto-focus-keyword-for-seo' ), array(  'a' => array( 'href' => array(), 'target' => array() ) ) ), esc_url( 'admin.php?page='.AFKW_NAME.'-pricing' ) );
+        $get_pro = sprintf(
+            wp_kses(
+                /* translators: %s: URL of the pricing page. */
+                __( '<a href="%s">Get Pro version</a> to enable', 'auto-focus-keyword-for-seo' ),
+                array(  'a' => array( 'href' => array(), 'target' => array() ) )
+            ),
+            esc_url( 'admin.php?page='.AFKW_NAME.'-pricing' )
+        );
 
         $focus_keyword_coverage = $this->get_focus_keyword_coverage();
         $total_items_require_sync = [
@@ -84,15 +93,24 @@ class SettingsController
         ];
         $nonce = wp_create_nonce( 'autokeywords' );
 
-        $sync_logs = get_option('afkw_autokeyword_logs');
+        $log_problem = '';
+        $sync_logs = 'logs' === $active_tab ? $this->sync_log_for_display( $log_problem ) : [];
 
-        if (is_array($sync_logs)) {
-            // Sort the array by the 'updated_at' field
+        if ( $sync_logs ) {
             usort($sync_logs, function($a, $b) {
-                return $b['updated_at'] <=> $a['updated_at'];
+                return ( $b['updated_at'] ?? 0 ) <=> ( $a['updated_at'] ?? 0 );
             });
-        } else {
-            $sync_logs = [];
+            $names = [ 'yoast' => 'Yoast SEO', 'rankmath' => 'Rank Math', 'seopress' => 'SEOPress', 'aioseo' => 'All in One SEO' ];
+            $active = $this->focus_keyword_provider_id();
+            $format = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
+            foreach ( $sync_logs as $index => $entry ) {
+                $source = isset( $entry['provider'] ) && is_string( $entry['provider'] ) ? $entry['provider'] : '';
+                $sync_logs[ $index ]['date'] = ! empty( $entry['updated_at'] ) ? date_i18n( $format, (int) $entry['updated_at'] ) : '';
+                $sync_logs[ $index ]['reference'] = $this->log_reference( $entry );
+                $sync_logs[ $index ]['source'] = $names[ $source ] ?? __( 'Unknown source', 'auto-focus-keyword-for-seo' );
+                $sync_logs[ $index ]['removable'] = '' !== $active && $source === $active && isset( $entry['value'] )
+                    && ( 'aioseo' === $source ? isset( $entry['row_id'], $entry['aioseo_places'] ) : isset( $entry['meta_id'], $entry['meta_created'] ) );
+            }
         }
 
         $allowed_post_types = Option::check('post_types') ? Option::get('post_types') : [];
@@ -112,6 +130,11 @@ class SettingsController
             'posts' => $posts,
             'blacklist' => $this->blacklist(),
             'focus_keyword_coverage' => $focus_keyword_coverage,
+            'messages' => [
+                'empty'   => __( 'No items were returned. Reload the page to refresh the count.', 'auto-focus-keyword-for-seo' ),
+                'failed'  => __( 'The request failed. Check the result before retrying.', 'auto-focus-keyword-for-seo' ),
+                'confirm' => __( 'Remove the selected keywords and their sync entries?', 'auto-focus-keyword-for-seo' ),
+            ],
             'nonce' => $nonce,
         ));
 
@@ -129,7 +152,7 @@ class SettingsController
 
         if ( $active_tab == 'logs' ) {
 
-            return Plugin::view("logs", compact('active_tab'));
+            return Plugin::view( 'logs', compact( 'active_tab', 'log_problem' ) );
 
         }
 
@@ -152,8 +175,6 @@ class SettingsController
 
     public function get_focus_keyword_coverage(): array
     {
-        global $wpdb;
-
         $meta_key = $this->meta_key();
         $provider = $this->focus_keyword_provider();
 
@@ -169,22 +190,7 @@ class SettingsController
             ];
         }
 
-        $exclude = $this->blacklist();
-
-        if (!empty($exclude)) {
-            $exclude = array_filter($exclude, 'is_numeric');
-            $exclude_ids = array_map(function($id) {
-                return (int) $id;
-            }, $exclude);
-            $exclude_ids_placeholder = implode(', ', array_fill(0, count($exclude_ids), '%d'));
-            $exclude_condition = $wpdb->prepare("AND p.ID NOT IN ({$exclude_ids_placeholder})", ...$exclude_ids);
-        } else {
-            $exclude_condition = "";
-        }
-
-        $post_types = $this->post_types();
-
-        if ( trim( $post_types ) === '' ) {
+        if ( empty( $this->allowed_post_types() ) ) {
             return [
                 'pages' => (int) 0,
                 'total' => (int) 0,
@@ -196,39 +202,25 @@ class SettingsController
             ];
         }
 
-        if ( $this->uses_aioseo_focus_keyword_storage() ) {
-            $aioseo_posts_table = $wpdb->prefix . 'aioseo_posts';
-            $missing_condition = $this->aioseo_missing_focus_keyword_condition( 'ap' );
+        // Same definition as the waiting list and the write path, including title normalization.
+        $coverage = $this->focus_keyword_coverage();
 
-            $row = $wpdb->get_row("
-                SELECT
-                    COUNT(*) AS total,
-                    SUM(CASE WHEN {$missing_condition} THEN 1 ELSE 0 END) AS missing
-                FROM {$wpdb->posts} p
-                LEFT JOIN {$aioseo_posts_table} ap
-                ON p.ID = ap.post_id
-                WHERE p.post_type IN ($post_types)
-                AND p.post_status = 'publish'
-                AND p.post_title != ''
-                {$exclude_condition}
-            ", ARRAY_A);
-        } else {
-            $row = $wpdb->get_row($wpdb->prepare("
-                SELECT
-                    COUNT(*) AS total,
-                    SUM(CASE WHEN pm.meta_key IS NULL OR pm.meta_value = '' THEN 1 ELSE 0 END) AS missing
-                FROM {$wpdb->posts} p
-                LEFT JOIN {$wpdb->postmeta} pm
-                ON p.ID = pm.post_id AND pm.meta_key = %s
-                WHERE p.post_type IN ($post_types)
-                AND p.post_status = 'publish'
-                AND p.post_title != ''
-                {$exclude_condition}
-            ", $meta_key), ARRAY_A);
+        if ( null === $coverage ) {
+            // The storage could not be read: nothing is claimed as covered, nothing is offered to sync.
+            return [
+                'pages' => (int) 0,
+                'total' => (int) 0,
+                'covered' => (int) 0,
+                'missing' => (int) 0,
+                'coverage_percent' => (int) 0,
+                'seo_plugin' => $provider,
+                'supported' => true,
+                'unreadable' => true,
+            ];
         }
 
-        $total = isset( $row['total'] ) ? (int) $row['total'] : 0;
-        $missing = isset( $row['missing'] ) ? (int) $row['missing'] : 0;
+        $total = (int) $coverage['total'];
+        $missing = (int) $coverage['missing'];
         $covered = max( 0, $total - $missing );
         $coverage_percent = $total > 0 ? (int) round( ( $covered / $total ) * 100 ) : 100;
         $totalPages = ceil($missing / $this->batch_size); // Calculate the total number of pages

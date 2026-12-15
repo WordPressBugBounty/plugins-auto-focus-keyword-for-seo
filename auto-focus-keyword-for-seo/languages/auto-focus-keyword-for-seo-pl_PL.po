@@ -203,28 +203,6 @@ msgstr ""
 msgid "What happens If I uninstall this plugin ?"
 msgstr "Co się stanie, jeśli odinstaluję tę wtyczkę?"
 
-#: admin/views/faq.view.php:58
-#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:58
-msgid ""
-"The focus keyword values are saved inside the active SEO plugin storage. So "
-"they will not be automatically removed if you deactivate or uninstall this "
-"plugin. But if you want to get rid of focus keywords created by \"Auto Focus "
-"Keyword for SEO\" plugin then there is an easy way. You can go to the "
-"<b>Sync logs</b> page from the menu on the Settings page, select all or the "
-"post you want to remove, and then delete them. If the focus keyword is not "
-"modified (same as the post title) then it will be automatically removed. "
-"Once all logs are deleted, you can uninstall the plugin."
-msgstr ""
-"Wartości fraz kluczowych są zapisywane w magazynie aktywnej wtyczki SEO. "
-"Dlatego nie zostaną automatycznie usunięte po wyłączeniu lub odinstalowaniu "
-"tej wtyczki. Jeśli chcesz usunąć frazy kluczowe utworzone przez wtyczkę "
-"„Auto Focus Keyword for SEO”, możesz to zrobić w prosty sposób. Przejdź do "
-"strony <b>Dzienniki synchronizacji</b> z menu strony ustawień, zaznacz "
-"wszystkie wpisy albo wybrane wpisy do wyczyszczenia, a następnie je usuń. "
-"Jeśli fraza kluczowa nie została zmodyfikowana i nadal jest taka sama jak "
-"tytuł wpisu, zostanie automatycznie usunięta. Po usunięciu wszystkich "
-"dzienników możesz odinstalować wtyczkę."
-
 #: admin/views/inc/agent-control.view.php:14
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/agent-control.view.php:14
 msgid "Content refresh plan"
@@ -558,15 +536,21 @@ msgstr "Nie zamykaj ani nie opuszczaj tej strony. Postęp zostanie anulowany."
 msgid "Great. You've"
 msgstr "Świetnie. Masz"
 
-#: admin/views/inc/sync.view.php:65
-#: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:65
+#. translators: %s: label of the Sync Now button, in bold.
+#: admin/views/inc/sync.view.php:68
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:68
+#, php-format
 msgid ""
 "items in the waiting list below. Modify list (by deleting posts you don't "
-"want to sync) and hit that <strong>SYNC NOW</strong> button."
+"want to sync) and hit that %s button."
 msgstr ""
 "elementów na poniższej liście oczekujących. Zmień listę, usuwając wpisy, "
-"których nie chcesz synchronizować, i kliknij przycisk <strong>SYNCHRONIZUJ "
-"TERAZ</strong>."
+"których nie chcesz synchronizować, i kliknij przycisk %s."
+
+#: admin/views/inc/sync.view.php:69
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:69
+msgid "SYNC NOW"
+msgstr "SYNCHRONIZUJ TERAZ"
 
 #: admin/views/inc/sync.view.php:68
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:68
@@ -583,11 +567,6 @@ msgstr "Przetwarzanie..."
 msgid "Sync Now"
 msgstr "Synchronizuj teraz"
 
-#: admin/views/inc/sync.view.php:95
-#: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:95
-msgid "[Failed!!!] "
-msgstr "[Niepowodzenie] "
-
 #: admin/views/inc/sync.view.php:109
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:109
 msgid "Great. You've no items without focus keyword(s)."
@@ -597,24 +576,6 @@ msgstr "Świetnie. Nie masz elementów bez frazy kluczowej."
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/logs.view.php:9
 msgid "No logs available."
 msgstr "Brak dostępnych dzienników."
-
-#: admin/views/logs.view.php:14
-#: premium/auto-focus-keyword-for-seo-premium/admin/views/logs.view.php:14
-msgid ""
-"Note: Deleting an item from sync logs will remove the focus keyword value as "
-"well (if it's not modified) and it will be available to sync again. If you "
-"modify the focus keyword in any way after sync, then the focus keyword value "
-"won't be removed. The delete button will simply remove the log entry without "
-"affecting your custom focus keyword value. If you don't want to add the "
-"focus keyword for a post then make sure to add it to the blacklist on the "
-"Settings tab."
-msgstr ""
-"Uwaga: usunięcie elementu z dzienników synchronizacji usunie również wartość "
-"frazy kluczowej, jeśli nie została zmodyfikowana, i element będzie można "
-"ponownie zsynchronizować. Jeśli zmienisz frazę po synchronizacji, wartość "
-"nie zostanie usunięta. Przycisk Usuń usunie tylko wpis dziennika, bez wpływu "
-"na niestandardową frazę kluczową. Jeśli nie chcesz dodawać frazy do wpisu, "
-"dodaj go do czarnej listy w karcie Ustawienia."
 
 #: admin/views/logs.view.php:19
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/logs.view.php:19
@@ -787,3 +748,135 @@ msgstr ""
 #: premium/auto-focus-keyword-for-seo-premium/admin/controllers/MetaboxController.php:21
 msgid "Automatic Focus Keyword"
 msgstr "Automatyczna fraza kluczowa"
+
+#: admin/controllers/SettingsController.php:110
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/SettingsController.php:110
+msgid "Unknown source"
+msgstr "Nieznane źródło"
+
+#: admin/controllers/SettingsController.php:136
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/SettingsController.php:136
+msgid "No items were returned. Reload the page to refresh the count."
+msgstr "Nie znaleziono elementów. Odśwież stronę, aby zaktualizować liczbę elementów."
+
+#: admin/controllers/SettingsController.php:137
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/SettingsController.php:137
+msgid "The request failed. Check the result before retrying."
+msgstr "Żądanie nie powiodło się. Sprawdź wynik przed ponowną próbą."
+
+#: admin/controllers/SettingsController.php:138
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/SettingsController.php:138
+msgid "Remove the selected keywords and their sync entries?"
+msgstr "Usunąć zaznaczone słowa kluczowe i powiązane wpisy w dzienniku synchronizacji?"
+
+#: admin/controllers/KeywordController.php:45
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:45
+msgid "The waiting list could not be read. Fetch the items again."
+msgstr "Nie udało się odczytać listy oczekujących. Pobierz elementy ponownie."
+
+#: admin/controllers/KeywordController.php:94
+#: admin/controllers/KeywordController.php:189
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:94
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:189
+msgid "The change was saved, but the cache could not be refreshed. Reload the page."
+msgstr "Zmiana została zapisana, ale nie udało się odświeżyć pamięci podręcznej. Odśwież stronę."
+
+#: admin/controllers/KeywordController.php:105
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:105
+msgid "The keyword could not be saved. Check the sync log."
+msgstr "Nie udało się zapisać słowa kluczowego. Sprawdź dziennik synchronizacji."
+
+#: admin/controllers/KeywordController.php:126
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:126
+msgid "Review the existing entry for this SEO plugin in Sync Logs."
+msgstr "Sprawdź istniejący wpis tej wtyczki SEO w dzienniku synchronizacji."
+
+#: admin/controllers/KeywordController.php:127
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:127
+msgid "A stored keyword differs from the value shown by the SEO plugin. Review it before syncing."
+msgstr "Zapisane słowo kluczowe różni się od wartości wyświetlanej przez wtyczkę SEO. Sprawdź je przed synchronizacją."
+
+#: admin/controllers/KeywordController.php:135
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:135
+msgid "The database did not confirm the result. Check the keyword and the sync log before retrying."
+msgstr "Baza danych nie potwierdziła wyniku. Przed ponowną próbą sprawdź słowo kluczowe i dziennik synchronizacji."
+
+#: admin/controllers/KeywordController.php:157
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:157
+msgid "This sync entry cannot be verified. The log was kept."
+msgstr "Nie udało się zweryfikować tego wpisu. Dziennik został zachowany."
+
+#: admin/controllers/KeywordController.php:164
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:164
+msgid "The keyword or its source could not be verified. The log was kept for review."
+msgstr "Nie udało się zweryfikować słowa kluczowego lub jego źródła. Wpis pozostaje w dzienniku do sprawdzenia."
+
+#: admin/controllers/KeywordController.php:166
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:166
+msgid "This sync entry no longer exists. Reload the page."
+msgstr "Ten wpis już nie istnieje. Odśwież stronę."
+
+#: admin/controllers/KeywordController.php:170
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:170
+msgid "This operation requires InnoDB. The sync log was kept."
+msgstr "Ta operacja wymaga InnoDB. Dziennik synchronizacji został zachowany."
+
+#: admin/controllers/KeywordController.php:172
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:172
+msgid "The focus keyword could not be removed. The sync log was kept."
+msgstr "Nie udało się usunąć głównego słowa kluczowego. Dziennik synchronizacji został zachowany."
+
+#: admin/controllers/KeywordController.php:218
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:218
+msgid "The last sync date could not be saved."
+msgstr "Nie udało się zapisać daty ostatniej synchronizacji."
+
+#: admin/views/logs.view.php:17
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/logs.view.php:17
+msgid "Delete removes only unchanged keywords written by this plugin. If a value changed or its source cannot be verified, the entry stays here for review."
+msgstr "Możesz usunąć tylko niezmienione słowa kluczowe dodane przez tę wtyczkę. Jeśli wartość się zmieniła lub nie można zweryfikować jej źródła, wpis pozostaje tutaj do sprawdzenia."
+
+#: admin/views/logs.view.php:40
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/logs.view.php:40
+msgid "Select all"
+msgstr "Zaznacz wszystko"
+
+#: admin/views/logs.view.php:61
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/logs.view.php:61
+msgid "Review only"
+msgstr "Tylko do odczytu"
+
+#: admin/views/inc/sync.view.php:10
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:10
+msgid "Focus keyword coverage could not be read. Reload the page before syncing."
+msgstr "Nie udało się odczytać pokrycia głównymi słowami kluczowymi. Odśwież stronę przed synchronizacją."
+
+#: admin/views/inc/sync.view.php:55
+#: admin/views/inc/sync.view.php:94
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:55
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:94
+msgid "Stop"
+msgstr "Zatrzymaj"
+
+#: admin/views/faq.view.php:58
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:58
+msgid "Deactivating or uninstalling this plugin leaves the keywords in your SEO plugin. Before uninstalling, open Sync Logs with the original SEO plugin active. You can remove unchanged keywords that Auto Focus Keyword can verify. Review any remaining entries in the editor."
+msgstr "Po wyłączeniu lub odinstalowaniu tej wtyczki słowa kluczowe pozostają we wtyczce SEO. Przed odinstalowaniem włącz pierwotną wtyczkę SEO i otwórz dziennik synchronizacji. Możesz usunąć niezmienione słowa kluczowe, które Auto Focus Keyword może zweryfikować. Sprawdź pozostałe wpisy w edytorze."
+
+#: admin/views/logs.view.php:14
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/logs.view.php:14
+msgid "The sync log could not be read. Reload the page before trying again."
+msgstr "Nie udało się odczytać dziennika synchronizacji. Odśwież stronę, zanim spróbujesz ponownie."
+
+#: admin/views/logs.view.php:16
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/logs.view.php:16
+msgid "The sync log contains invalid data. Removal is disabled until the log is repaired."
+msgstr "Dziennik synchronizacji zawiera nieprawidłowe dane. Usuwanie jest wyłączone do czasu naprawy dziennika."
+
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/metabox.view.php:7
+msgid "Disable Auto Focus Keyword"
+msgstr "Wyłącz automatyczną frazę kluczową"
+
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/MetaboxController.php:128
+msgid "Auto Focus Keyword could not confirm this change. Review the “Disable Auto Focus Keyword” setting and save again if needed."
+msgstr "Wtyczka Auto Focus Keyword nie mogła potwierdzić zmiany. Sprawdź ustawienie „Wyłącz automatyczną frazę kluczową” i w razie potrzeby ponownie zapisz wpis."
