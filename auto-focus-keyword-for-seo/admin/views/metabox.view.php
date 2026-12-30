@@ -8,6 +8,6 @@
         if ( isset($disable_afk) && !empty($disable_afk) ) { echo  'checked' ;  }
     ?> /> /><span class='afkw-toggle-slider afkw-toggle-round'></span></label>
 
-    <p><?php echo esc_html__('Checking this box will disable auto focus keyword for this page.', 'auto-focus-keyword-for-seo'); ?></p>
+    <p><?php echo esc_html__( 'This stops automatic sync. Sync Now checks the box only when Sync Logs lists this post for the active SEO plugin. To exclude it every time, save it in the Black List.', 'auto-focus-keyword-for-seo' ); ?></p>
 
 </div>

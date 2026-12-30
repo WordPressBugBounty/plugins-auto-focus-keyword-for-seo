@@ -19,6 +19,8 @@ class Settings {
         add_action( 'wp_ajax_delete_item', array(&$keyword, 'delete_item') );
         // Sync date
         add_action( 'wp_ajax_sync_date', array(&$keyword, 'sync_date') );
+        // Coverage, read again after a sync
+        add_action( 'wp_ajax_afkw_coverage', array(&$keyword, 'coverage') );
         // Add settings page
         add_action( 'admin_menu', array(&$settings, 'add_settings') );
         // Add setting link to plugin page
@@ -36,7 +38,7 @@ class Settings {
     }
 
     public function setting_link( $links ) {
-        array_unshift( $links, '<a href="/wp-admin/admin.php?page=' . AFKW_NAME . '">Settings</a>' );
+        array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=' . AFKW_NAME ) ) . '">Settings</a>' );
         return $links;
     }
 
@@ -99,7 +101,7 @@ class Settings {
             Asset::script(
                 'afkw__script',
                 'admin/assets/app.js',
-                array('moment'),
+                array(),
                 true
             );
         }

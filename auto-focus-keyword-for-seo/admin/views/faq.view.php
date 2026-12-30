@@ -11,21 +11,17 @@
 
                 <div class="afkw-segment">
 
-                    <h2><?php echo esc_html__('What is a "Focus Keyword" according to Yoast, Rank Math, SEOPress, and All in One SEO plugins', 'auto-focus-keyword-for-seo'); ?></h2>
+                    <h2><?php echo esc_html__( 'What is a focus keyword?', 'auto-focus-keyword-for-seo' ); ?></h2>
 
-                    <p><?php echo esc_html__( 'The "Focus Keyword" feature of Yoast SEO, Rank Math, SEOPress, and All in One SEO is a dynamic backend tool that allows the optimization of a page based on a central query, with the aim of maximizing its understanding by search engines and generating consistent SEO. The active SEO plugin may also use this value in the frontend metadata of your website.', 'auto-focus-keyword-for-seo' ); ?></p>
-
-                    <p><?php echo esc_html__( 'The "Focus Keyword" feature (or "Primary Keyword") allows users to specify a target keyword or phrase for each article or page of their website. The goal is to optimize the content around this keyword to improve the chances of ranking in search engines for that specific query.', 'auto-focus-keyword-for-seo' ); ?></p>
-
-                    <p><?php echo esc_html__( 'By using the "Focus Keyword" feature of Yoast SEO, Rank Math, SEOPress, or All in One SEO, you can refine your content to align with the best SEO practices and increase your chances of being well-ranked in search engine results for your target keyword.', 'auto-focus-keyword-for-seo' ); ?></p>
+                    <p><?php echo esc_html__( 'A focus keyword is the phrase you want a page to address. Yoast SEO, Rank Math, SEOPress and All in One SEO use this internal field to help you review your content.', 'auto-focus-keyword-for-seo' ); ?></p>
 
                 </div>
 
                 <div class="afkw-segment">
 
-                    <h2><?php echo esc_html__('What is a META Tag Keyword?', 'auto-focus-keyword-for-seo'); ?></h2>
+                    <h2><?php echo esc_html__( 'Where can readers see the keyword?', 'auto-focus-keyword-for-seo' ); ?></h2>
 
-                    <p><?php echo esc_html__( 'A meta tag keyword is a type of meta tag that is used to indicate the primary keywords or phrases relevant to the content of a web page. It is included in the HTML code of a webpage and provides information to search engines about the page\'s content.', 'auto-focus-keyword-for-seo' ); ?></p>
+                    <p><?php echo esc_html__( 'Auto Focus Keyword fills the field in your editor. Your SEO plugin may use it in a public title, description or structured data. Check the published page to see what visitors, search engines and AI systems can read.', 'auto-focus-keyword-for-seo' ); ?></p>
 
                 </div>
 
@@ -43,11 +39,9 @@
                 
                 <div class="afkw-segment">
 
-                    <h2><?php echo esc_html__('Is it good for SEO to use Post titles as META tag keywords (Focus Keyword) ?', 'auto-focus-keyword-for-seo'); ?></h2>
+                    <h2><?php echo esc_html__( 'Is the post title a good focus keyword?', 'auto-focus-keyword-for-seo' ); ?></h2>
 
-                    <p><?php echo esc_html__( 'Ideally, the most effective practice would be to use clearly defined keywords (whether they are head keywords or semantic keywords). However, if your titles are short and focused on the theme of the page, using this plugin will save you considerable time, especially by identifying, through the color-coded "dots" of Yoast SEO (red, orange, green), which pages require your attention. It also helps in deploying coherent Alt tags with the Bialty plugin and, most importantly, automatically creating internal linking with the Auto-Link for SEO plugin.', 'auto-focus-keyword-for-seo' ); ?></p>
-                    
-                    <p><?php echo esc_html__( 'In fact, the benefit of using this plugin and the META tag keywords it generates for SEO is more correlated with the complementarity of other features it enables. It is the combined use of these plugins that will have a real impact on your SEO!', 'auto-focus-keyword-for-seo' ); ?></p>
+                    <p><?php echo esc_html__( 'A short, specific title is a useful starting point. For a broad title such as “Our services”, choose a phrase that names the service in your SEO plugin. Auto Focus Keyword preserves a keyword you have already entered.', 'auto-focus-keyword-for-seo' ); ?></p>
 
                 </div>
                 

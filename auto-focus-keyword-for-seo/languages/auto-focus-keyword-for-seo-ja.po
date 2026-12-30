@@ -23,6 +23,18 @@ msgstr "自動フォーカスキーワード"
 msgid "Settings saved."
 msgstr "設定を保存しました。"
 
+#: admin/controllers/SettingsController.php:75
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/SettingsController.php:75
+msgid "The settings could not be saved."
+msgstr "設定を保存できませんでした。"
+
+#. translators: %s: what was typed in the Black List: titles or addresses, separated by commas.
+#: admin/controllers/SettingsController.php:86
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/SettingsController.php:86
+#, php-format
+msgid "These Black List entries are not posts, so they exclude nothing: %s. Choose the posts in the list, then save the settings."
+msgstr "ブラックリストの次の項目は投稿ではないため、何も除外しません: %s。リストから投稿を選択し、設定を保存してください。"
+
 #: admin/controllers/SettingsController.php:78
 #: premium/auto-focus-keyword-for-seo-premium/admin/controllers/SettingsController.php:78
 #, php-format
@@ -496,6 +508,17 @@ msgstr ""
 "SEOPress、All in One SEO のいずれかを有効化して、フォーカスキーワードのカバー"
 "率を計算してください。"
 
+#. translators: %s: number of items, then the numbers of the first ones in parentheses.
+#: admin/views/inc/sync.view.php:44
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:44
+#, php-format
+msgid ""
+"Items left out because their title cannot be used as a focus keyword: %s. "
+"Enter their keyword in your SEO plugin."
+msgstr ""
+"タイトルをフォーカスキーワードとして使えないため除外された項目: %s。これらの"
+"キーワードは SEO プラグインで入力してください。"
+
 #: admin/views/inc/sync.view.php:42
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:42
 msgid ""
@@ -612,11 +635,9 @@ msgid "Delete"
 msgstr "削除"
 
 #: admin/views/metabox.view.php:11
-#: premium/auto-focus-keyword-for-seo-premium/admin/views/metabox.view.php:11
-msgid "Checking this box will disable auto focus keyword for this page."
-msgstr ""
-"このページの自動フォーカスキーワードを無効化するには、このボックスをオンにし"
-"ます。"
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/metabox.view.php:12
+msgid "Checking this box stops the automatic sync for this page. To keep it out of Sync Now as well, add it to the Black List."
+msgstr "このボックスをオンにすると、このページの自動同期が停止します。「今すぐ同期」の対象からも外すには、ブラックリストに追加してください。"
 
 #: admin/views/settings.view.php:24
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:14
@@ -682,6 +703,11 @@ msgstr "投稿のブラックリスト"
 msgid "Select Post(s) where you don't want to automatically add focus keyword."
 msgstr "フォーカスキーワードを自動追加したくない投稿を選択してください。"
 
+#: admin/views/settings.view.php:150
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:93
+msgid "No post to add matches this text."
+msgstr "このテキストに一致する、追加できる投稿はありません。"
+
 #: admin/views/settings.view.php:158
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:101
 msgid "Auto Focus Keyword Continuously"
@@ -689,8 +715,8 @@ msgstr "継続的な自動フォーカスキーワード"
 
 #: admin/views/settings.view.php:164
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:103
-msgid "100% Automatic - No more manual action required."
-msgstr "100% 自動: 手動操作は不要です。"
+msgid "Runs at each save in the classic editor."
+msgstr "クラシックエディターでの保存時に実行。"
 
 #: admin/views/settings.view.php:173
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:110
@@ -759,6 +785,19 @@ msgstr "リクエストに失敗しました。再試行する前に結果を確
 msgid "Remove the selected keywords and their sync entries?"
 msgstr "選択したキーワードと対応する同期ログの項目を削除しますか？"
 
+#: admin/controllers/KeywordController.php:17
+#: admin/controllers/KeywordController.php:72
+#: admin/controllers/KeywordController.php:159
+#: admin/controllers/KeywordController.php:217
+#: admin/controllers/KeywordController.php:236
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:17
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:72
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:160
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:218
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:237
+msgid "This page has expired. Reload it before trying again."
+msgstr "このページの有効期限が切れました。ページを再読み込みしてから、もう一度お試しください。"
+
 #: admin/controllers/KeywordController.php:45
 #: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:45
 msgid "The waiting list could not be read. Fetch the items again."
@@ -773,8 +812,8 @@ msgstr "変更を保存しましたが、キャッシュを更新できません
 
 #: admin/controllers/KeywordController.php:105
 #: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:105
-msgid "The keyword could not be saved. Check the sync log."
-msgstr "キーワードを保存できませんでした。同期ログを確認してください。"
+msgid "The keyword could not be saved."
+msgstr "キーワードを保存できませんでした。"
 
 #: admin/controllers/KeywordController.php:126
 #: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:126
@@ -870,3 +909,52 @@ msgstr "自動フォーカスキーワードを無効化"
 #: premium/auto-focus-keyword-for-seo-premium/admin/controllers/MetaboxController.php:128
 msgid "Auto Focus Keyword could not confirm this change. Review the “Disable Auto Focus Keyword” setting and save again if needed."
 msgstr "Auto Focus Keyword で変更を確認できませんでした。「自動フォーカスキーワードを無効化」の設定を確認し、必要に応じて投稿をもう一度保存してください。"
+
+#: admin/views/faq.view.php:14
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:14
+msgid "What is a focus keyword?"
+msgstr "フォーカスキーワードとは何ですか？"
+
+#: admin/views/faq.view.php:16
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:16
+msgid "A focus keyword is the phrase you want a page to address. Yoast SEO, Rank Math, SEOPress and All in One SEO use this internal field to help you review your content."
+msgstr "フォーカスキーワードは、ページで取り上げたいテーマを表す語句です。Yoast SEO、Rank Math、SEOPress、All in One SEO はこの内部フィールドを使って、コンテンツの見直しを支援します。"
+
+#: admin/views/faq.view.php:22
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:22
+msgid "Where can readers see the keyword?"
+msgstr "読者はどこでキーワードを確認できますか？"
+
+#: admin/views/faq.view.php:24
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:24
+msgid "Auto Focus Keyword fills the field in your editor. Your SEO plugin may use it in a public title, description or structured data. Check the published page to see what visitors, search engines and AI systems can read."
+msgstr "Auto Focus Keyword はエディターのフィールドにキーワードを入力します。SEO プラグインが公開ページのタイトル、説明文、構造化データにこのキーワードを使用することがあります。訪問者、検索エンジン、AI システムが読み取れる内容は、公開済みのページで確認してください。"
+
+#: admin/views/faq.view.php:42
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:42
+msgid "Is the post title a good focus keyword?"
+msgstr "投稿タイトルはフォーカスキーワードに適していますか？"
+
+#: admin/views/faq.view.php:44
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:44
+msgid "A short, specific title is a useful starting point. For a broad title such as “Our services”, choose a phrase that names the service in your SEO plugin. Auto Focus Keyword preserves a keyword you have already entered."
+msgstr "短く具体的なタイトルは、キーワードを選ぶ際の参考になります。「サービス紹介」のように幅広い意味を持つタイトルの場合は、SEO プラグインでサービス名を含む語句を選んでください。Auto Focus Keyword は入力済みのキーワードを保持します。"
+
+#: admin/views/inc/sync.view.php:7
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:7
+msgid "Save your post types first. Then choose any exclusions in the Black List and click Save Changes again. Check the confirmation before you click Fetch Items."
+msgstr "まず投稿タイプを保存します。次に「投稿のブラックリスト」で除外する投稿を選び、もう一度「変更を保存」をクリックします。保存完了のメッセージを確認してから「項目を取得」をクリックしてください。"
+
+#: admin/views/metabox.view.php:11
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/metabox.view.php:12
+msgid "This stops automatic sync. Sync Now checks the box only when Sync Logs lists this post for the active SEO plugin. To exclude it every time, save it in the Black List."
+msgstr "このチェックボックスをオンにすると自動同期が停止します。「今すぐ同期」でこの設定が適用されるのは、使用中の SEO プラグインの「同期ログ」にこの投稿が記録されている場合だけです。常に除外するには、「投稿のブラックリスト」に登録して保存してください。"
+
+#: admin/controllers/SettingsController.php:179
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/SettingsController.php:179
+msgid "Save your settings and check the confirmation before fetching or syncing items."
+msgstr "設定を保存し、保存完了のメッセージを確認してから項目を取得または同期してください。"
+
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:132
+msgid "Automatic sync requires saved settings. Leave this box unchecked and save your choices to enable it."
+msgstr "自動同期には設定の保存が必要です。有効にするには、このチェックボックスをオフにしたまま設定を保存してください。"

@@ -23,6 +23,18 @@ msgstr "Palavra-chave de foco automática"
 msgid "Settings saved."
 msgstr "Configurações salvas."
 
+#: admin/controllers/SettingsController.php:75
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/SettingsController.php:75
+msgid "The settings could not be saved."
+msgstr "Não foi possível salvar as configurações."
+
+#. translators: %s: what was typed in the Black List: titles or addresses, separated by commas.
+#: admin/controllers/SettingsController.php:86
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/SettingsController.php:86
+#, php-format
+msgid "These Black List entries are not posts, so they exclude nothing: %s. Choose the posts in the list, then save the settings."
+msgstr "Estes itens da lista negra não são posts e, portanto, não excluem nada: %s. Escolha os posts na lista e depois salve as configurações."
+
 #: admin/controllers/SettingsController.php:78
 #: premium/auto-focus-keyword-for-seo-premium/admin/controllers/SettingsController.php:78
 #, php-format
@@ -506,6 +518,17 @@ msgstr ""
 "SEOPress ou All in One SEO para calcular a cobertura de palavras-chave de "
 "foco."
 
+#. translators: %s: number of items, then the numbers of the first ones in parentheses.
+#: admin/views/inc/sync.view.php:44
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:44
+#, php-format
+msgid ""
+"Items left out because their title cannot be used as a focus keyword: %s. "
+"Enter their keyword in your SEO plugin."
+msgstr ""
+"Itens deixados de fora porque o título não pode ser usado como palavra-chave "
+"de foco: %s. Digite a palavra-chave deles no seu plugin de SEO."
+
 #: admin/views/inc/sync.view.php:42
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:42
 msgid ""
@@ -622,11 +645,9 @@ msgid "Delete"
 msgstr "Excluir"
 
 #: admin/views/metabox.view.php:11
-#: premium/auto-focus-keyword-for-seo-premium/admin/views/metabox.view.php:11
-msgid "Checking this box will disable auto focus keyword for this page."
-msgstr ""
-"Marque esta caixa para desativar a palavra-chave de foco automática nesta "
-"página."
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/metabox.view.php:12
+msgid "Checking this box stops the automatic sync for this page. To keep it out of Sync Now as well, add it to the Black List."
+msgstr "Marque esta caixa para interromper a sincronização automática desta página. Para deixá-la também fora de “Sincronizar agora”, adicione-a à lista negra."
 
 #: admin/views/settings.view.php:24
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:14
@@ -698,6 +719,11 @@ msgstr ""
 "Selecione os posts nos quais você não quer adicionar automaticamente uma "
 "palavra-chave de foco."
 
+#: admin/views/settings.view.php:150
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:93
+msgid "No post to add matches this text."
+msgstr "Nenhum post a adicionar corresponde a este texto."
+
 #: admin/views/settings.view.php:158
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:101
 msgid "Auto Focus Keyword Continuously"
@@ -705,8 +731,8 @@ msgstr "Palavra-chave de foco automática continuamente"
 
 #: admin/views/settings.view.php:164
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:103
-msgid "100% Automatic - No more manual action required."
-msgstr "100% automático: nenhuma ação manual necessária."
+msgid "Runs at each save in the classic editor."
+msgstr "A cada salvamento no editor clássico."
 
 #: admin/views/settings.view.php:173
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:110
@@ -777,6 +803,19 @@ msgstr "A solicitação falhou. Confira o resultado antes de tentar novamente."
 msgid "Remove the selected keywords and their sync entries?"
 msgstr "Excluir as palavras-chave selecionadas e as respectivas entradas do registro de sincronização?"
 
+#: admin/controllers/KeywordController.php:17
+#: admin/controllers/KeywordController.php:72
+#: admin/controllers/KeywordController.php:159
+#: admin/controllers/KeywordController.php:217
+#: admin/controllers/KeywordController.php:236
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:17
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:72
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:160
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:218
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:237
+msgid "This page has expired. Reload it before trying again."
+msgstr "Esta página expirou. Recarregue-a antes de tentar novamente."
+
 #: admin/controllers/KeywordController.php:45
 #: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:45
 msgid "The waiting list could not be read. Fetch the items again."
@@ -791,8 +830,8 @@ msgstr "A alteração foi salva, mas não foi possível atualizar o cache. Recar
 
 #: admin/controllers/KeywordController.php:105
 #: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:105
-msgid "The keyword could not be saved. Check the sync log."
-msgstr "Não foi possível salvar a palavra-chave. Confira o registro de sincronização."
+msgid "The keyword could not be saved."
+msgstr "Não foi possível salvar a palavra-chave."
 
 #: admin/controllers/KeywordController.php:126
 #: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:126
@@ -888,3 +927,52 @@ msgstr "Desativar a palavra-chave de foco automática"
 #: premium/auto-focus-keyword-for-seo-premium/admin/controllers/MetaboxController.php:128
 msgid "Auto Focus Keyword could not confirm this change. Review the “Disable Auto Focus Keyword” setting and save again if needed."
 msgstr "O Auto Focus Keyword não conseguiu confirmar a alteração. Verifique a opção “Desativar a palavra-chave de foco automática” e salve o post novamente, se necessário."
+
+#: admin/views/faq.view.php:14
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:14
+msgid "What is a focus keyword?"
+msgstr "O que é uma palavra-chave de foco?"
+
+#: admin/views/faq.view.php:16
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:16
+msgid "A focus keyword is the phrase you want a page to address. Yoast SEO, Rank Math, SEOPress and All in One SEO use this internal field to help you review your content."
+msgstr "A palavra-chave de foco é a expressão que representa o assunto que você quer abordar na página. Yoast SEO, Rank Math, SEOPress e All in One SEO usam esse campo interno para ajudar você a revisar o conteúdo."
+
+#: admin/views/faq.view.php:22
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:22
+msgid "Where can readers see the keyword?"
+msgstr "Onde os leitores podem ver a palavra-chave?"
+
+#: admin/views/faq.view.php:24
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:24
+msgid "Auto Focus Keyword fills the field in your editor. Your SEO plugin may use it in a public title, description or structured data. Check the published page to see what visitors, search engines and AI systems can read."
+msgstr "O Auto Focus Keyword preenche o campo no editor. Seu plugin de SEO pode usar a palavra-chave no título público, na descrição ou nos dados estruturados. Confira a página publicada para saber o que os visitantes, os mecanismos de pesquisa e os sistemas de IA podem ler."
+
+#: admin/views/faq.view.php:42
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:42
+msgid "Is the post title a good focus keyword?"
+msgstr "O título do post é uma boa palavra-chave de foco?"
+
+#: admin/views/faq.view.php:44
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:44
+msgid "A short, specific title is a useful starting point. For a broad title such as “Our services”, choose a phrase that names the service in your SEO plugin. Auto Focus Keyword preserves a keyword you have already entered."
+msgstr "Um título curto e específico é um bom ponto de partida. Para um título genérico como “Nossos serviços”, escolha no plugin de SEO uma expressão que identifique o serviço. O Auto Focus Keyword mantém a palavra-chave que você já inseriu."
+
+#: admin/views/inc/sync.view.php:7
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:7
+msgid "Save your post types first. Then choose any exclusions in the Black List and click Save Changes again. Check the confirmation before you click Fetch Items."
+msgstr "Primeiro, salve os tipos de post. Depois, selecione os posts a excluir em “Lista negra de posts” e clique novamente em “Salvar alterações”. Confira a confirmação antes de clicar em “Buscar itens”."
+
+#: admin/views/metabox.view.php:11
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/metabox.view.php:12
+msgid "This stops automatic sync. Sync Now checks the box only when Sync Logs lists this post for the active SEO plugin. To exclude it every time, save it in the Black List."
+msgstr "Marcar esta caixa desativa a sincronização automática. A opção “Sincronizar agora” só considera essa configuração se o post constar em “Registros de sincronização” para o plugin de SEO ativo. Para excluí-lo sempre, salve-o em “Lista negra de posts”."
+
+#: admin/controllers/SettingsController.php:179
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/SettingsController.php:179
+msgid "Save your settings and check the confirmation before fetching or syncing items."
+msgstr "Salve as configurações e confira a confirmação antes de buscar ou sincronizar os itens."
+
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:132
+msgid "Automatic sync requires saved settings. Leave this box unchecked and save your choices to enable it."
+msgstr "A sincronização automática exige que as configurações sejam salvas. Para ativá-la, deixe esta caixa desmarcada e salve suas escolhas."

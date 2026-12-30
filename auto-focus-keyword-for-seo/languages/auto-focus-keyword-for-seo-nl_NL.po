@@ -23,6 +23,18 @@ msgstr "Automatisch focuszoekwoord"
 msgid "Settings saved."
 msgstr "Instellingen opgeslagen."
 
+#: admin/controllers/SettingsController.php:75
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/SettingsController.php:75
+msgid "The settings could not be saved."
+msgstr "De instellingen konden niet worden opgeslagen."
+
+#. translators: %s: what was typed in the Black List: titles or addresses, separated by commas.
+#: admin/controllers/SettingsController.php:86
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/SettingsController.php:86
+#, php-format
+msgid "These Black List entries are not posts, so they exclude nothing: %s. Choose the posts in the list, then save the settings."
+msgstr "Deze items op de blacklist zijn geen berichten en sluiten dus niets uit: %s. Kies de berichten in de lijst en sla daarna de instellingen op."
+
 #: admin/controllers/SettingsController.php:78
 #: premium/auto-focus-keyword-for-seo-premium/admin/controllers/SettingsController.php:78
 #, php-format
@@ -504,6 +516,17 @@ msgstr ""
 "Geen ondersteunde SEO-plugin gedetecteerd. Activeer Yoast SEO, Rank Math, "
 "SEOPress of All in One SEO om de dekking van focus keywords te berekenen."
 
+#. translators: %s: number of items, then the numbers of the first ones in parentheses.
+#: admin/views/inc/sync.view.php:44
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:44
+#, php-format
+msgid ""
+"Items left out because their title cannot be used as a focus keyword: %s. "
+"Enter their keyword in your SEO plugin."
+msgstr ""
+"Items die zijn overgeslagen omdat hun titel niet als focuszoekwoord kan "
+"worden gebruikt: %s. Voer hun zoekwoord in je SEO-plugin in."
+
 #: admin/views/inc/sync.view.php:42
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:42
 msgid ""
@@ -620,11 +643,9 @@ msgid "Delete"
 msgstr "Verwijderen"
 
 #: admin/views/metabox.view.php:11
-#: premium/auto-focus-keyword-for-seo-premium/admin/views/metabox.view.php:11
-msgid "Checking this box will disable auto focus keyword for this page."
-msgstr ""
-"Vink dit vakje aan om het automatische focuszoekwoord voor deze pagina uit "
-"te schakelen."
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/metabox.view.php:12
+msgid "Checking this box stops the automatic sync for this page. To keep it out of Sync Now as well, add it to the Black List."
+msgstr "Vink dit vakje aan om de automatische synchronisatie voor deze pagina te stoppen. Voeg de pagina toe aan de blacklist om deze ook bij “Nu synchroniseren” over te slaan."
 
 #: admin/views/settings.view.php:24
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:14
@@ -697,6 +718,11 @@ msgstr ""
 "Selecteer berichten waaraan je niet automatisch een focuszoekwoord wilt "
 "toevoegen."
 
+#: admin/views/settings.view.php:150
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:93
+msgid "No post to add matches this text."
+msgstr "Geen bericht om toe te voegen komt overeen met deze tekst."
+
 #: admin/views/settings.view.php:158
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:101
 msgid "Auto Focus Keyword Continuously"
@@ -704,8 +730,8 @@ msgstr "Continu automatisch focuszoekwoord"
 
 #: admin/views/settings.view.php:164
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:103
-msgid "100% Automatic - No more manual action required."
-msgstr "100% automatisch: geen handmatige actie meer nodig."
+msgid "Runs at each save in the classic editor."
+msgstr "Bij elke keer opslaan in de klassieke editor."
 
 #: admin/views/settings.view.php:173
 #: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:110
@@ -778,6 +804,19 @@ msgstr "De aanvraag is mislukt. Controleer het resultaat voordat je het opnieuw 
 msgid "Remove the selected keywords and their sync entries?"
 msgstr "De geselecteerde trefwoorden en bijbehorende vermeldingen uit het synchronisatielogboek verwijderen?"
 
+#: admin/controllers/KeywordController.php:17
+#: admin/controllers/KeywordController.php:72
+#: admin/controllers/KeywordController.php:159
+#: admin/controllers/KeywordController.php:217
+#: admin/controllers/KeywordController.php:236
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:17
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:72
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:160
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:218
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:237
+msgid "This page has expired. Reload it before trying again."
+msgstr "Deze pagina is verlopen. Laad de pagina opnieuw voordat je het nog eens probeert."
+
 #: admin/controllers/KeywordController.php:45
 #: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:45
 msgid "The waiting list could not be read. Fetch the items again."
@@ -792,8 +831,8 @@ msgstr "De wijziging is opgeslagen, maar de cache kon niet worden bijgewerkt. La
 
 #: admin/controllers/KeywordController.php:105
 #: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:105
-msgid "The keyword could not be saved. Check the sync log."
-msgstr "Het trefwoord kon niet worden opgeslagen. Controleer het synchronisatielogboek."
+msgid "The keyword could not be saved."
+msgstr "Het trefwoord kon niet worden opgeslagen."
 
 #: admin/controllers/KeywordController.php:126
 #: premium/auto-focus-keyword-for-seo-premium/admin/controllers/KeywordController.php:126
@@ -889,3 +928,52 @@ msgstr "Automatisch focuszoekwoord uitschakelen"
 #: premium/auto-focus-keyword-for-seo-premium/admin/controllers/MetaboxController.php:128
 msgid "Auto Focus Keyword could not confirm this change. Review the “Disable Auto Focus Keyword” setting and save again if needed."
 msgstr "Auto Focus Keyword kon de wijziging niet bevestigen. Controleer de instelling ‘Automatisch focuszoekwoord uitschakelen’ en sla het bericht zo nodig opnieuw op."
+
+#: admin/views/faq.view.php:14
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:14
+msgid "What is a focus keyword?"
+msgstr "Wat is een focustrefwoord?"
+
+#: admin/views/faq.view.php:16
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:16
+msgid "A focus keyword is the phrase you want a page to address. Yoast SEO, Rank Math, SEOPress and All in One SEO use this internal field to help you review your content."
+msgstr "Een focustrefwoord is de term die je op een pagina wilt behandelen. Yoast SEO, Rank Math, SEOPress en All in One SEO gebruiken dit interne veld om je te helpen je inhoud te beoordelen."
+
+#: admin/views/faq.view.php:22
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:22
+msgid "Where can readers see the keyword?"
+msgstr "Waar kunnen lezers het trefwoord zien?"
+
+#: admin/views/faq.view.php:24
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:24
+msgid "Auto Focus Keyword fills the field in your editor. Your SEO plugin may use it in a public title, description or structured data. Check the published page to see what visitors, search engines and AI systems can read."
+msgstr "Auto Focus Keyword vult het veld in de editor in. Je SEO-plugin kan het trefwoord gebruiken in de openbare titel, de beschrijving of de gestructureerde gegevens. Controleer op de gepubliceerde pagina wat bezoekers, zoekmachines en AI-systemen kunnen lezen."
+
+#: admin/views/faq.view.php:42
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:42
+msgid "Is the post title a good focus keyword?"
+msgstr "Is de titel van het bericht een goed focustrefwoord?"
+
+#: admin/views/faq.view.php:44
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/faq.view.php:44
+msgid "A short, specific title is a useful starting point. For a broad title such as “Our services”, choose a phrase that names the service in your SEO plugin. Auto Focus Keyword preserves a keyword you have already entered."
+msgstr "Een korte, specifieke titel is een goed uitgangspunt. Kies bij een algemene titel als ‘Onze diensten’ in je SEO-plugin een term die de dienst benoemt. Auto Focus Keyword behoudt een trefwoord dat je al hebt ingevoerd."
+
+#: admin/views/inc/sync.view.php:7
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/inc/sync.view.php:7
+msgid "Save your post types first. Then choose any exclusions in the Black List and click Save Changes again. Check the confirmation before you click Fetch Items."
+msgstr "Sla eerst de berichttypes op. Selecteer vervolgens onder ‘Blacklist voor berichten’ de berichten die je wilt uitsluiten en klik opnieuw op ‘Wijzigingen opslaan’. Controleer de bevestiging voordat je op ‘Items ophalen’ klikt."
+
+#: admin/views/metabox.view.php:11
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/metabox.view.php:12
+msgid "This stops automatic sync. Sync Now checks the box only when Sync Logs lists this post for the active SEO plugin. To exclude it every time, save it in the Black List."
+msgstr "Dit selectievakje schakelt automatische synchronisatie uit. ‘Nu synchroniseren’ houdt er alleen rekening mee als dit bericht voor de actieve SEO-plugin onder ‘Synchronisatielogboeken’ staat. Sla het bericht op in de ‘Blacklist voor berichten’ om het altijd uit te sluiten."
+
+#: admin/controllers/SettingsController.php:179
+#: premium/auto-focus-keyword-for-seo-premium/admin/controllers/SettingsController.php:179
+msgid "Save your settings and check the confirmation before fetching or syncing items."
+msgstr "Sla je instellingen op en controleer de bevestiging voordat je items ophaalt of synchroniseert."
+
+#: premium/auto-focus-keyword-for-seo-premium/admin/views/settings.view.php:132
+msgid "Automatic sync requires saved settings. Leave this box unchecked and save your choices to enable it."
+msgstr "Voor automatische synchronisatie moet je de instellingen opslaan. Laat dit vakje uitgevinkt en sla je keuzes op om automatische synchronisatie in te schakelen."

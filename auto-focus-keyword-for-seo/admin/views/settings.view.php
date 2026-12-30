@@ -42,6 +42,7 @@ echo esc_html__( 'PS: we strongly recommend that you do not use Yoast SEO, Rank 
                     <?php 
 wp_nonce_field( 'afkw__settings', 'afkw__nonce' );
 ?>
+                    <input type="hidden" name="afkw_revision" value="<?php echo esc_attr( $revision ); ?>" />
     
                     <div class="afkw-segment">
     
@@ -56,7 +57,7 @@ wp_nonce_field( 'afkw__settings', 'afkw__nonce' );
 echo esc_html__( 'Post Types', 'auto-focus-keyword-for-seo' );
 ?>
                                     </strong>
-                                    <span
+                                    <span @click.prevent
                                     tooltip="<?php 
 echo esc_html__( 'Please select which custom post types should be targeted by this process', 'auto-focus-keyword-for-seo' );
 ?>"
@@ -69,7 +70,8 @@ echo esc_html__( 'Please select which custom post types should be targeted by th
                             <div class="col-xs-9">
         
                             <?php 
-foreach ( $post_types as $afkw_label => $post_type ) {
+foreach ( $post_types as $post_type => $afkw_label ) {
+    $post_type = (string) $post_type;
     ?>
 
                             <div class="afkw-checkbox">
@@ -85,12 +87,13 @@ foreach ( $post_types as $afkw_label => $post_type ) {
     }
     ?>
                                     <?php 
-    if ( $options->check( 'post_types' ) && in_array( $post_type, $options->get( 'post_types' ) ) ) {
+    if ( in_array( $post_type, $chosen, true ) ) {
         echo "checked";
     }
     ?> />
 
-                                <label
+                                <?php // The name of a type is a text: Vue would run what stands in "{{ }}". ?>
+                                <label v-pre
                                     for="<?php 
     echo esc_html( "afkw-" . $post_type );
     ?>"><?php 
@@ -99,6 +102,15 @@ foreach ( $post_types as $afkw_label => $post_type ) {
                             </div>
 
                             <?php 
+}
+?>
+
+                            <?php
+// Without a licence, the choices made with one go back as they are.
+if ( ! afkw__fs()->can_use_premium_code__premium_only() && in_array( 'product', $chosen, true ) ) {
+    ?>
+                            <input type="hidden" name="post_types[]" value="product" />
+                            <?php
 }
 ?>
 
@@ -126,10 +138,10 @@ if ( class_exists( 'WooCommerce' ) && !afkw__fs()->can_use_premium_code__premium
                         <div class="row afkw-settings-row" style="margin-top: 15px;">
                             <div class="col-xs-6 col-md-3">
                                 <label for="exclude_tags" class="afkw-label">
-                                    <strong><?php 
+                                    <strong id="afkw-blacklist-label"><?php 
 echo esc_html__( "Black List Post(s)", 'auto-focus-keyword-for-seo' );
 ?></strong>
-                                    <span
+                                    <span @click.prevent
                                         tooltip="<?php 
 echo esc_html__( "Select Post(s) where you don't want to automatically add focus keyword.", 'auto-focus-keyword-for-seo' );
 ?>"
@@ -141,15 +153,23 @@ echo esc_html__( "Select Post(s) where you don't want to automatically add focus
                             <div class="col-xs-6 col-md-9">
                                 <div>
                                     <Multiselect
+                                    id="exclude_tags"
+                                    :aria="{ 'aria-labelledby': 'afkw-blacklist-label' }"
                                     v-model="blacklist"
                                     mode="tags"
                                     :close-on-select="false"
                                     :searchable="true"
-                                    :create-option="true"
                                     :options="posts"
+                                    ref="list"
+                                    :search-filter="offered"
+                                    no-results-text="<?php
+echo esc_attr__( 'No post to add matches this text.', 'auto-focus-keyword-for-seo' );
+?>"
                                     />
                                 </div>
-                                <input type="hidden" class="afkw-input" v-model="blacklist" name="blacklist">
+                                <input type="hidden" class="afkw-input" v-model="blacklist" name="blacklist" value="<?php
+echo esc_attr( $excluded );
+?>">
                             </div>
                         </div>
                         
@@ -161,7 +181,7 @@ echo esc_html__( "Auto Focus Keyword Continuously", 'auto-focus-keyword-for-seo'
 echo " (Pro Only)";
 ?>
                             <span tooltip="<?php 
-echo esc_html__( '100% Automatic - No more manual action required.', 'auto-focus-keyword-for-seo' );
+echo esc_html__( 'Runs at each save in the classic editor.', 'auto-focus-keyword-for-seo' );
 ?>" flow="right"> <i class="dashicons dashicons-editor-help"></i></span>
                         </h2>
 
@@ -172,7 +192,7 @@ echo esc_html__( '100% Automatic - No more manual action required.', 'auto-focus
                                         <strong><?php 
 echo esc_html__( "Disable Auto Focus Keyword on Post Create/Update", 'auto-focus-keyword-for-seo' );
 ?></strong>
-                                        <span
+                                        <span @click.prevent
                                             tooltip="<?php 
 echo esc_html__( 'This option will disable auto sync. Creating or updating post (or any other post type selected above) will not create focus keyword automatically.', 'auto-focus-keyword-for-seo' );
 ?>"
@@ -185,6 +205,9 @@ echo esc_html__( 'This option will disable auto sync. Creating or updating post 
                                 <?php 
 ?>
                                     <label class="afkw-toggle"><input type="checkbox" disabled /><span class='afkw-toggle-slider afkw-toggle-round'></span></label>
+                                    <?php if ( ! empty( $options['disable_auto_sync'] ) ) { ?>
+                                    <input type="hidden" name="disable_auto_sync" value="allow" />
+                                    <?php } ?>
 
                                     <span style="display: inline-block; margin-left: 10px;font-size: 12px;"><?php 
 echo sprintf( wp_kses( /* translators: %s: URL of the pricing page. */ __( '<a href="%s">Get Pro version</a> to enable Continuous Sync feature', "auto-focus-keyword-for-seo" ), array(
@@ -216,7 +239,7 @@ echo esc_html__( 'Remove Settings', 'auto-focus-keyword-for-seo' );
                             <div class="col-xs-2">
                                 <label class="afkw-toggle"><input id="remove_settings" type="checkbox"
                                         name="remove_settings" value="allow" <?php 
-if ( $options::check( 'remove_settings' ) ) {
+if ( ! empty( $options['remove_settings'] ) ) {
     echo 'checked';
 }
 ?> />

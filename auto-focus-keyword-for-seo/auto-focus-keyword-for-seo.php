@@ -4,7 +4,7 @@
 * Plugin Name: Auto Focus Keyword for SEO
 * Description: This plugin will assign Focus Keywords to all your pages (on the backend) based on post titles, for websites using Yoast SEO, Rank Math, SEOPress, and All in One SEO.
 * Author: Pagup
-* Version: 1.0.13
+* Version: 1.0.14
 * Author URI: https://pagup.com/
 * Text Domain: auto-focus-keyword-for-seo
 * Domain Path: /languages/
@@ -107,16 +107,14 @@ if ( function_exists( 'afkw__fs' ) ) {
         }
 
         public function activate() {
-            $options = get_option( 'afkw_auto-focus-keyword-for-seo' );
-            if ( !is_array( $options ) ) {
-                update_option( 'afkw_auto-focus-keyword-for-seo', [
-                    "post_types"      => ['post', 'page'],
-                    "remove_settings" => false,
-                ] );
-            }
+            \Pagup\AutoFocusKeyword\Core\Option::save( \Pagup\AutoFocusKeyword\Core\Option::START, '', true );
         }
 
         public function deactivate() {
+            // Freemius turns this edition off while the other one is activated, which goes on with these settings.
+            if ( did_action( 'activate_plugin' ) > did_action( 'activated_plugin' ) ) {
+                return;
+            }
             if ( \Pagup\AutoFocusKeyword\Core\Option::check( 'remove_settings' ) ) {
                 delete_option( 'afkw_auto-focus-keyword-for-seo' );
                 delete_option( 'afkw_autokeyword_sync' );

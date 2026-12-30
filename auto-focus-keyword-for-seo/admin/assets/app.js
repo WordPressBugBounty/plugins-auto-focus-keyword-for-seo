@@ -6,11 +6,17 @@ import {
   selectAll,
   deleteLogItem,
   bulkDeleteLogs,
-} from "./modules/methods.js?2333";
+  found,
+  offered,
+} from "./modules/methods.js?2345";
 
 // import Multiselect from "../../vendor/js/multiselect-2.6.2.js";
 
 const appEl = document.querySelector("#afkw__app");
+// Read what PHP checked before Vue replaces the form. A browser may restore unsaved values on navigation.
+const choices = property => JSON.stringify(Array.from(appEl.querySelectorAll('.afkw-form input[type="checkbox"][name]'))
+  .filter(box => box[property]).map(box => [box.name, box.value]));
+const savedChoices = appEl && choices("defaultChecked");
 
 const app = Vue.createApp({
   data() {
@@ -34,7 +40,7 @@ const app = Vue.createApp({
       stopDeleteBtn: false,
       syncDate: "",
       errors: [],
-      blacklist: data && data.blacklist ? data.blacklist : [],
+      blacklist: data && data.blacklist ? data.blacklist.slice() : [],
       posts: data && data.posts ? data.posts : [],
       focusKeywordCoverage:
         data && data.focus_keyword_coverage ? data.focus_keyword_coverage : {},
@@ -58,6 +64,9 @@ const app = Vue.createApp({
     }
   },
   methods: {
+    settingsChanged() {
+      return choices("checked") !== savedChoices || String(this.blacklist) !== String(data.blacklist || []);
+    },
     batchFetch,
     bulkAdd,
     bulkStop,
@@ -65,6 +74,7 @@ const app = Vue.createApp({
     selectAll,
     deleteLogItem,
     bulkDeleteLogs,
+    offered,
   },
   watch: {
     search() {
@@ -74,10 +84,7 @@ const app = Vue.createApp({
   },
   computed: {
     filteredItems() {
-      const query = this.search.trim().toLowerCase();
-      return this.sync_logs.filter(item =>
-        [item.post_title, item.source].some(value => String(value || "").toLowerCase().includes(query))
-      );
+      return this.sync_logs.filter(item => found(this.search, item.post_title, item.source));
     },
     selectableIds() {
       return this.filteredItems.filter(item => item.removable).map(item => item.reference);
@@ -88,7 +95,7 @@ const app = Vue.createApp({
   },
 });
 app.component("Multiselect", VueformMultiselect);
-app.mount(appEl);
+if (appEl) app.mount(appEl);
 
 jQuery(document).ready(function () {
   jQuery(".afkw-alert").on("click", ".closebtn", function () {
